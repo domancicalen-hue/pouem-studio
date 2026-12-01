@@ -57,11 +57,11 @@ button, input, textarea, select { font: inherit; }
 .brand-block::before {
   position: absolute;
   z-index: -1;
-  inset: 13% -10% 9% -8%;
+  inset: 18% -4% 14% 0;
   border-radius: 50%;
   background: radial-gradient(ellipse at 42% 50%, rgba(5, 18, 25, .64) 0, rgba(17, 54, 63, .46) 38%, transparent 74%);
   content: '';
-  filter: blur(18px);
+  filter: blur(15px);
   pointer-events: none;
 }
 .brand-logo {
@@ -336,9 +336,9 @@ input[type='range'] { height: 5px; }
 @media (max-width: 900px) {
   .app-shell { padding: 16px 12px 26px; }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .topbar { gap: 8px; margin-bottom: 10px; }
+  .topbar { align-items: center; gap: 8px; margin-bottom: 7px; }
   .topbar h1 { font-size: 32px; }
-  .brand-logo { width: 220px; height: 104px; }
+  .brand-logo { width: 205px; height: 92px; }
   .subtitle { margin-top: 7px; font-size: 13px; line-height: 1.3; }
   .preview-panel { padding: 10px; }
   .controls-panel { padding: 13px; }
@@ -367,8 +367,8 @@ input[type='range'] { height: 5px; }
 
 @media (max-width: 460px) {
   .control-grid.two { grid-template-columns: minmax(0, 1fr); }
-  .top-actions { align-self: flex-start; }
-  .brand-logo { width: 196px; height: 94px; }
+  .top-actions { align-self: center; }
+  .brand-logo { width: 180px; height: 84px; }
   .install-button { padding: 8px 9px; }
   .canvas-wrap { height: 32vh; min-height: 220px; }
   .preview-actions > * { flex: 1 1 0; justify-content: center; min-width: 0; }
