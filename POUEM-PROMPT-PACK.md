@@ -9,9 +9,9 @@ Copia il prompt qui sotto e sostituisci solo il tema tra parentesi quadre.
 ```text
 Agisci come un ricercatore letterario e come un traduttore per il progetto internazionale Pou’em Studio.
 
-Sto cercando 12 poesie, frasi poetiche, brevi testi, lettere, diari o frammenti letterari reali e poco conosciuti sul tema: [SCRIVI QUI IL TEMA].
+Sto cercando 6 poesie, frasi poetiche, brevi testi, lettere, diari o frammenti letterari reali e non troppo conosciuti sul tema: [SCRIVI QUI IL TEMA].
 
-Cerca in Paesi diversi e in lingue diverse, non soltanto in inglese. Preferisci testi belli, intensi e adatti a un video verticale di 8–25 secondi. Puoi includere opere di dominio pubblico, ma devi indicare chiaramente quando la situazione dei diritti non è certa.
+Cerca in Paesi diversi e in lingue diverse, non soltanto in inglese. Preferisci testi belli, intensi e adatti a un video verticale di 8–25 secondi. Non cercare necessariamente testi rarissimi: la qualità, l’emozione e la possibilità di verificarli sono più importanti. Puoi includere opere di dominio pubblico, ma devi indicare chiaramente quando la situazione dei diritti non è certa.
 
 Parlami e spiegami tutto in italiano, perché devo capire bene ciò che sto scegliendo. Per ogni proposta dammi queste informazioni, nello stesso ordine:
 
@@ -19,44 +19,39 @@ Parlami e spiegami tutto in italiano, perché devo capire bene ciò che sto sceg
 2. titolo;
 3. Paese e contesto culturale;
 4. lingua originale;
-5. data o periodo;
-6. testo originale completo oppure estratto fedele, specificando quale dei due stai mostrando;
+5. data o periodo, se disponibile;
+6. testo originale oppure un breve estratto fedele. Se il testo è protetto, non riprodurlo per intero: dammi il link e un estratto breve;
 7. traduzione naturale in italiano;
-8. spiegazione italiana del significato, dell’atmosfera e delle eventuali ambiguità;
+8. spiegazione italiana del significato e dell’atmosfera;
 9. traduzione naturale in inglese, pronta per essere pubblicata;
 10. versione inglese divisa in righe brevi per un video verticale;
-11. suggerimento per un estratto da 1–6 righe, con le omissioni indicate chiaramente;
-12. fonte primaria con link completo;
-13. seconda fonte di verifica con link completo;
-14. stato dei diritti: dominio pubblico, autorizzazione probabilmente necessaria oppure situazione incerta;
-15. spiegazione del motivo per cui hai indicato quello stato dei diritti;
-16. cosa devo citare nella descrizione del video;
-17. didascalia breve in inglese;
-18. cinque hashtag internazionali;
-19. livello di affidabilità: alto, medio oppure basso.
+11. fonte principale con link completo;
+12. stato dei diritti: probabilmente libero, autorizzazione probabilmente necessaria oppure incerto;
+13. cosa devo citare nella descrizione;
+14. livello di affidabilità: alto, medio oppure basso.
 
 Regole obbligatorie:
 
 - non inventare mai autore, titolo, testo, data, lingua o fonte;
 - non attribuire una frase a un autore senza una fonte affidabile;
 - non correggere o riscrivere il testo originale senza dichiararlo;
-- non accorciare il testo in modo nascosto;
-- non definire un’opera di dominio pubblico se non puoi motivarlo;
-- se un testo, un autore o una fonte non sono verificabili, scrivi “non verificato” e non inserirlo tra le proposte consigliate;
+- se un testo, un autore o una fonte non sono verificabili, scrivi “da verificare” invece di scartare automaticamente tutta la ricerca;
+- non definire un’opera di dominio pubblico con certezza se non puoi motivarlo;
+- non pretendere due fonti per ogni proposta nella prima ricerca: dammi una fonte principale affidabile e indica quali proposte meritano una verifica successiva;
 - evita testi violenti, discriminatori, estremisti o inadatti ai social;
 - preferisci opere poco conosciute, ma non sacrificare qualità e verificabilità;
-- esegui un secondo controllo finale su autore, testo originale, traduzioni e collegamenti.
+- fai un controllo generale finale e segnala separatamente gli elementi che richiedono una verifica più approfondita.
 
 Alla fine crea due sezioni separate:
 
-A. “Scelta consigliata per Pou’em” — indica la proposta migliore e spiegamela in italiano.
-B. “Controlli ancora necessari” — elenca tutto ciò che devo controllare personalmente prima della pubblicazione.
+A. “Scelta consigliata per Pou’em” — indica le due proposte migliori e spiegamele in italiano.
+B. “Da verificare prima della pubblicazione” — elenca soltanto i controlli davvero necessari.
 ```
 
 ## 2. Prompt breve per Gemini: una sola opera pronta per un video
 
 ```text
-Cerca una sola poesia o un solo testo letterario internazionale, reale e poco conosciuto, sul tema [SCRIVI QUI IL TEMA]. Evita le citazioni famose e già molto usate sui social.
+Cerca una poesia o un testo letterario internazionale, reale e non troppo conosciuto, sul tema [SCRIVI QUI IL TEMA]. Evita le citazioni famose e già molto usate sui social, ma non scartare un testo valido solo perché non è rarissimo.
 
 Spiegami tutto in italiano e dammi:
 
@@ -67,11 +62,12 @@ Spiegami tutto in italiano e dammi:
 5. traduzione naturale in inglese;
 6. adattamento inglese per un video di 10–18 secondi, con righe brevi e leggibili;
 7. indicazione chiara di eventuali omissioni;
-8. fonte primaria e fonte di verifica;
+8. fonte principale;
 9. stato dei diritti e citazione necessaria;
-10. didascalia inglese e cinque hashtag.
+10. didascalia inglese e cinque hashtag;
+11. quali elementi richiedono una verifica ulteriore.
 
-Non inventare nulla. Se non puoi verificare autore, testo o fonte, scarta questa proposta e cercane un’altra.
+Non inventare nulla. Se un dettaglio non è verificabile, scrivi “da verificare” e spiegami esattamente cosa devo controllare. Non interrompere la ricerca solo perché non puoi certificare subito ogni aspetto.
 ```
 
 ## 3. Prompt per trasformare un testo verificato in un copione Pou’em
