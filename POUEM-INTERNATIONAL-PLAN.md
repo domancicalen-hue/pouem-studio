@@ -23,9 +23,11 @@ Il primo pubblico internazionale deve essere ristretto:
 
 Il prodotto deve parlare inglese per primo, ma restare pronto per italiano, spagnolo, francese, portoghese e tedesco. L’interfaccia non deve dipendere dalla lingua del testo inserito.
 
-## 3. Promessa commerciale
+## 3. Promessa editoriale e di prodotto
 
-Messaggio principale:
+Per il primo periodo il messaggio pubblico non deve essere commerciale. Le pagine devono sembrare un progetto editoriale internazionale che pubblica parole e immagini curate. L’app può essere citata con discrezione nei crediti o nella biografia, ma non deve trasformare ogni video in una pubblicità.
+
+Messaggio principale del progetto:
 
 > **Turn a thought into a vertical video.**
 
@@ -37,9 +39,21 @@ Messaggi secondari:
 
 La promessa deve essere verificabile: importazione video, testo con ritorno a capo, font, preset, animazione, firma, anteprima e MP4. Non bisogna promettere AI, musica, stock video o collaborazione finché non sono realmente disponibili.
 
-## 4. Modello di prodotto
+## 4. Fasi del progetto
 
-### Fase 1 — gratuito e locale
+### Fase 1 — progetto editoriale gratuito
+
+Questa è la fase attuale. Non vendere abbonamenti, preset, corsi o servizi. Usare Pou’em Studio per produrre video poetici e citazioni internazionali, costruire una linea estetica riconoscibile e capire quali temi fanno salvare e condividere i video.
+
+Le pagine social devono promuovere principalmente:
+
+- video poetici originali o costruiti su testi verificati;
+- poesie e brevi testi internazionali con traduzione o contesto quando utile;
+- atmosfere visive: pioggia, mare, luoghi, nebbia, città e natura;
+- in futuro, poesie e frasi inviate dalla community;
+- solo occasionalmente il processo di creazione con Pou’em Studio.
+
+La priorità è far desiderare il contenuto, non far acquistare l’app.
 
 La versione attuale resta utilizzabile senza account e senza caricamento obbligatorio sul server. Questo è un vantaggio forte per privacy, velocità e fiducia.
 
@@ -50,9 +64,17 @@ La pagina pubblica deve spiegare subito:
 3. scegli stile e animazione;
 4. esporta MP4.
 
-### Fase 2 — piano Plus
+### Fase 2 — community e raccolta editoriale
 
-Non introdurre pagamenti prima di avere utenti ricorrenti. Quando il prodotto dimostra uso reale, il primo piano a pagamento dovrebbe sbloccare:
+Quando esiste una piccola audience, aprire rubriche per ricevere testi dagli utenti. Prima di pubblicare un testo ricevuto, chiedere un’autorizzazione semplice e conservabile che permetta di adattarlo graficamente, tradurlo e pubblicarlo sui canali Pou’em.
+
+La community può essere organizzata per temi, non per concorsi complessi: “a line for your midnight”, “a place you miss”, “one honest sentence”. Questo riduce la barriera d’ingresso e rende più facile la partecipazione internazionale.
+
+In questa fase si può progettare una **antologia digitale multilingue** con una selezione curata di poesie degli utenti. Ogni testo dovrebbe avere lingua originale, traduzione inglese, eventuale traduzione italiana e nome o pseudonimo scelto dall’autore. L’ebook non va promesso prima di avere abbastanza testi e autorizzazioni; potrà essere gratuito, sostenuto da donazioni, oppure diventare un prodotto editoriale più avanti.
+
+### Fase 3 — eventuale piano Plus
+
+Non introdurre pagamenti prima di avere utenti ricorrenti e una ragione concreta per pagare. Quando il prodotto dimostra uso reale, il primo piano a pagamento potrebbe sbloccare:
 
 - preset premium coerenti e non semplici variazioni cromatiche;
 - pacchetti di font e stili editoriali;
@@ -61,9 +83,11 @@ Non introdurre pagamenti prima di avere utenti ricorrenti. Quando il prodotto di
 - export più lungo e batch export;
 - supporto prioritario e mini-guide.
 
+L’export senza watermark e l’uso dei preset di branding dovranno essere valutati come vantaggi premium solo quando esisterà davvero una versione gratuita con un’identità visiva discreta. Nella fase editoriale attuale non serve applicare una filigrana commerciale ai video pubblicati.
+
 Prezzo iniziale da testare solo dopo validazione: **US$4.99–6.99/mese** oppure **US$39–49/anno**. Un acquisto una tantum può essere valutato più avanti, ma non va promesso finché non sono chiari i costi di manutenzione.
 
-### Fase 3 — creator/pro
+### Fase 4 — creator/pro
 
 Solo se emerge domanda:
 
@@ -86,7 +110,7 @@ Ordine consigliato:
 5. **Export robusto:** MP4 come formato dichiarato e messaggi chiari in caso di fallback tecnico.
 6. **Salvataggio locale:** preset e impostazioni persistenti nel browser.
 7. **Pagina marketing:** esempi prima/dopo, video demo di pochi secondi, FAQ e pulsante “Try Pou’em Studio”.
-8. **Privacy comprensibile:** “Your media stays in your browser unless you choose otherwise.”
+    8. **Privacy comprensibile:** “Your media stays in your browser unless you choose otherwise.”
 
 Da rimandare: account, cloud, community, musica integrata, marketplace e funzioni social interne.
 
@@ -96,13 +120,13 @@ Da rimandare: account, cloud, community, musica integrata, marketplace e funzion
 
 Usare **Pou’em** come nome della pagina social e **Pou’em Studio** come nome del prodotto. Il payoff resta **Words in motion.**
 
-Bio inglese consigliata:
+Bio inglese consigliata per la fase editoriale:
 
-> Poetry, quotes and quiet stories — in motion. Made with Pou’em Studio.
+> Poetry, quotes and quiet stories — in motion.\n> International words, carefully selected.
 
-Versione più commerciale:
+Versione con riferimento discreto all’app:
 
-> Create beautiful text videos for Reels, TikTok and more. Words in motion.
+> Poetry in motion. Created with Pou’em Studio.
 
 ### Collegamento
 
@@ -110,15 +134,15 @@ Creare o sistemare prima la pagina Facebook ufficiale e collegarla a Instagram t
 
 ### Tre contenuti fissati
 
-1. **What is Pou’em?** — breve demo dell’app.
-2. **Words in motion.** — video poetico dimostrativo.
-3. **Create yours.** — invito a provare l’editor.
+1. **What is Pou’em?** — manifesto breve del progetto editoriale.
+2. **Words in motion.** — video poetico rappresentativo.
+3. **From the community.** — da attivare quando arrivano i primi testi autorizzati.
 
 ### Rubriche
 
 - **One line, one feeling:** una frase breve su sfondo video lento.
 - **Found words:** testi internazionali con autore e lingua quando verificati.
-- **Behind the frame:** confronto tra video originale e risultato Pou’em.
+- **Behind the frame:** confronto tra atmosfera originale e risultato finale, senza trasformarlo in una pubblicità continua.
 - **Prompt to picture:** foto di un luogo trasformata in sfondo animato.
 - **Made with Pou’em:** repost di contenuti degli utenti con autorizzazione.
 
@@ -132,12 +156,13 @@ Per testi di altri autori aggiungere sempre autore, opera e fonte quando disponi
 
 ## 7. TikTok quando sarà possibile cambiare nome
 
-Preparare ora un archivio di 10–15 video, ma non pubblicare una raffica appena il nome sarà disponibile. Il primo blocco deve avere una linea visiva costante:
+Preparare ora un archivio di 10–15 video, ma non pubblicare una raffica appena il nome sarà disponibile. Il primo blocco deve avere una linea visiva costante e deve promuovere soprattutto i contenuti:
 
 - 6 video poetici;
 - 3 video “found words”;
-- 3 demo dell’app;
-- 2 video dietro le quinte.
+- 2 video demo dell’app;
+- 1 video dietro le quinte;
+- 1 video manifesto della pagina.
 
 Nome visualizzato: **Pou’em**. Username da verificare al momento: `@pouemstudio`, poi alternative coerenti senza numeri casuali.
 
@@ -158,9 +183,15 @@ Per i primi 30 giorni non comprare campagne pubblicitarie e non integrare serviz
 
 Il segnale più importante non è il numero di follower. È il rapporto tra visite e video esportati. Se le visite sono alte ma gli export sono bassi, il problema è onboarding o usabilità. Se gli export sono alti ma il ritorno è basso, servono preset, contenuti e salvataggio migliori.
 
-## 9. Decisione imprenditoriale
+## 9. Sviluppo futuro dell’antologia
 
-Pou’em Studio può diventare vendibile internazionalmente, ma non come “un altro editor video”. Deve diventare uno strumento specializzato, calmo e riconoscibile per creare video testuali verticali. La prima vendita futura deve essere una vendita di semplicità, gusto e velocità, non una gara sul numero di effetti.
+L’antologia può diventare un secondo prodotto culturale di Pou’em, distinto dall’app. Il formato migliore sarebbe una raccolta breve e curata, non un archivio enorme: 30–50 testi, ciascuno nella lingua originale e in una traduzione comune, con una nota dell’autore e un QR code verso il video Pou’em corrispondente.
+
+Prima di realizzarla servono tre condizioni: una community reale, autorizzazioni scritte e un criterio editoriale coerente. I testi di autori storici o contemporanei non inviati dagli utenti devono avere una verifica separata dei diritti.
+
+## 10. Decisione imprenditoriale
+
+Pou’em Studio può diventare vendibile internazionalmente, ma prima deve diventare riconoscibile. La sequenza corretta è: contenuti curati, pubblico, community, antologia eventuale, e solo dopo vendita dell’app o di funzioni premium. In questo modo l’app nasce dentro un universo editoriale credibile invece di cercare utenti a freddo.
 
 ## Riferimenti
 
