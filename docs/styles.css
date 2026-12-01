@@ -1,11 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap');
 
 :root {
-  --bg: #0e0d14;
-  --panel: #17151f;
-  --line: #332e41;
+  --bg: #0b1016;
+  --panel: #141923;
+  --line: #33424d;
   --text: #f8f3eb;
-  --muted: #a7a1b2;
+  --muted: #aeb9c1;
   --violet: #62e2da;
   --pink: #ff8d78;
   --cream: #fff8ea;
@@ -19,7 +19,7 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  background: radial-gradient(circle at 30% -12%, #10373b 0, #0b2428 24%, var(--bg) 52%, var(--bg) 100%);
+  background: radial-gradient(circle at 24% -10%, #47686c 0, #2b4d53 17%, #163239 34%, var(--bg) 64%, var(--bg) 100%);
   color: var(--text);
   font-family: 'DM Sans', system-ui, sans-serif;
 }
