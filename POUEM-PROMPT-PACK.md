@@ -156,3 +156,29 @@ Non aggiungere testo, parole, loghi, persone o oggetti nuovi. Evita movimenti su
 Puoi parlare sempre in italiano con Gemini e Meta AI. Con Gemini chiedi spiegazioni e traduzione italiana per capire bene l’opera, poi chiedi una versione inglese naturale per pubblicarla. Con Meta AI descrivi in italiano l’atmosfera e il movimento desiderato.
 
 Il testo va aggiunto dopo con Pou’em Studio, non dentro Meta AI. Prima di pubblicare una poesia controlla personalmente autore, testo originale, fonte e diritti. Gemini può aiutare nella ricerca e nella traduzione, ma non sostituisce la verifica della fonte.
+
+## 9. Prompt di recupero se Gemini interrompe la risposta
+
+Se Gemini mostra il messaggio “sembra che io non abbia accesso a questi contenuti”, non ripetere subito il prompt lungo. Apri una nuova richiesta e usa questa versione più leggera:
+
+```text
+Ripartiamo in modo semplice. Non riportare testi completi e non copiare opere protette.
+
+Cerca soltanto 3 opere letterarie internazionali sul tema [SCRIVI QUI IL TEMA].
+
+Per ogni opera dammi in italiano soltanto:
+
+1. autore;
+2. titolo;
+3. Paese e lingua;
+4. breve descrizione del significato, senza riprodurre il testo completo;
+5. massimo una breve frase o un estratto molto breve, solo se puoi mostrarlo legalmente;
+6. link alla fonte dove posso leggere o controllare l’opera;
+7. indicazione prudente sui diritti, usando “da verificare” quando non sei sicuro.
+
+Dopo le tre schede, chiedimi quale voglio approfondire. Non tradurre ancora e non preparare il copione video. Voglio prima scegliere le opere.
+
+Se non puoi fare una ricerca web in questo momento, dimmelo chiaramente invece di inventare titoli, autori o collegamenti.
+```
+
+Dopo che Gemini ha risposto, si può chiedere una sola cosa alla volta: prima la traduzione italiana, poi la versione inglese, poi il copione per il video. Questo riduce il rischio che una risposta lunga venga interrotta o cancellata.
