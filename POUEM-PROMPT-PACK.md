@@ -145,3 +145,81 @@ No text, logos, people generated from nothing, surreal motion, oversaturation or
 Prima di pubblicare un testo trovato con Gemini, controllare sempre manualmente il link primario, l’autore, la lingua e la versione originale. Gemini può aiutare a cercare e tradurre, ma non deve essere considerato da solo una prova di attribuzione o di dominio pubblico.
 
 Per i video generati da una foto, conservare l’immagine di partenza e usare sempre una descrizione che chieda movimento naturale, nessun testo e nessun logo. Il testo va aggiunto dopo in Pou’em Studio: in questo modo il prompt visivo resta riutilizzabile e la grafica rimane sotto il tuo controllo.
+
+## 9. Prompt italiani pronti per Gemini
+
+Sì, puoi scrivere a Gemini in italiano. Usa questo prompt quando vuoi capire bene il testo prima di pubblicarlo in inglese:
+
+```text
+Agisci come un ricercatore letterario e come un traduttore per il progetto internazionale Pou’em.
+
+Sto cercando poesie, frasi poetiche, brevi testi, lettere, diari o frammenti letterari internazionali poco conosciuti sul tema: [SCRIVI QUI IL TEMA].
+
+Parlami e spiegami tutto in italiano, perché devo capire bene ciò che sto scegliendo. Cerca testi reali provenienti da Paesi diversi, non soltanto dagli Stati Uniti o dal Regno Unito. Preferisci testi belli, intensi e adatti a un video verticale di 8–25 secondi.
+
+Per ogni proposta dammi esattamente:
+
+1. autore;
+2. titolo;
+3. Paese e contesto culturale;
+4. lingua originale;
+5. data o periodo;
+6. testo originale completo oppure un estratto fedele, indicando chiaramente quale dei due stai fornendo;
+7. traduzione naturale in italiano, per farmi capire il significato;
+8. spiegazione italiana del significato, dell’atmosfera e delle eventuali ambiguità;
+9. traduzione naturale in inglese, pronta per essere pubblicata;
+10. versione inglese divisa in righe brevi per un video verticale;
+11. autore, titolo, fonte primaria e fonte secondaria;
+12. stato dei diritti: dominio pubblico, autorizzazione probabilmente necessaria oppure situazione incerta;
+13. cosa devo citare nella descrizione del video;
+14. una didascalia inglese breve;
+15. cinque hashtag internazionali non generici.
+
+Regole obbligatorie:
+
+- non inventare mai autore, titolo, testo, data o fonte;
+- non attribuire una frase a un autore famoso senza una fonte affidabile;
+- non modificare il testo originale senza indicare le omissioni;
+- non definire un testo di dominio pubblico se non puoi motivarlo;
+- se il testo non è verificabile, scrivi “non verificato” e non inserirlo tra le proposte principali;
+- evita testi violenti, discriminatori, estremisti o inadatti ai social;
+- proponi testi poco conosciuti, ma non sacrificare la qualità o la verificabilità;
+- prima di concludere controlla nuovamente autore, testo, traduzione e link.
+
+Alla fine crea due sezioni separate:
+
+A. “Scelta consigliata per Pou’em” — la proposta migliore, spiegata in italiano.
+B. “Controlli ancora necessari” — tutto ciò che devo verificare personalmente prima della pubblicazione.
+```
+
+## 10. Prompt italiani pronti per Meta AI
+
+Puoi parlare a Meta AI in italiano. Per un risultato più affidabile, descrivi sempre il movimento che vuoi e quello che deve essere vietato.
+
+### Luogo naturale o paesaggio
+
+```text
+Anima questa immagine trasformandola in un video verticale realistico 9:16, da usare come sfondo per una poesia o una citazione.
+
+Mantieni identici il luogo, l’architettura, i colori, la stagione, la prospettiva e l’atmosfera dell’immagine originale. Aggiungi soltanto movimenti naturali e molto delicati: nuvole lente, foglie mosse da un vento leggero, acqua che si muove piano, foschia distante e un movimento cinematografico quasi impercettibile della camera.
+
+Lascia il centro e la parte medio-bassa dell’immagine abbastanza semplici e leggibili, perché in seguito aggiungerò del testo con Pou’em Studio.
+
+Non aggiungere persone, animali, edifici o oggetti nuovi. Non inserire testo, loghi, musica o filigrane. Non usare tagli, zoom veloci, tremolii, deformazioni, colori troppo saturi o movimenti dall’aspetto artificiale.
+
+Durata: 6–8 secondi. Movimento lento, elegante e realistico, come una ripresa documentaristica. L’inizio e la fine devono essere naturali per permettere un eventuale loop.
+```
+
+### Pioggia su finestra o strada
+
+```text
+Anima questa immagine creando un video verticale realistico 9:16 per un video poetico tranquillo.
+
+Conserva la composizione e la luce originali. Aggiungi una pioggia delicata e realistica, alcune gocce che scorrono lentamente sul vetro, riflessi morbidi e un movimento della camera quasi impercettibile. Mantieni libera e leggibile la zona centrale dove inserirò il testo.
+
+Non aggiungere persone, edifici, automobili o oggetti nuovi. Non inserire fulmini, temporali drammatici, atmosfera horror, testo, loghi, musica, tagli o deformazioni. Evita movimenti rapidi e qualsiasi effetto chiaramente artificiale.
+
+L’atmosfera deve essere contemplativa, intima e credibile, come una vera scena cinematografica. Durata: 6–8 secondi. Il movimento deve accompagnare la poesia senza distrarre dalle parole.
+```
+
+Quando Meta AI restituisce il video, aggiungi il testo soltanto dopo con Pou’em Studio. Non chiedere a Meta AI di generare anche le parole: è meglio mantenere separati sfondo e tipografia.
