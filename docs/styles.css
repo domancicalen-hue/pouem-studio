@@ -19,7 +19,7 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  background: radial-gradient(circle at 24% -10%, #47686c 0, #2b4d53 17%, #163239 34%, var(--bg) 64%, var(--bg) 100%);
+  background: radial-gradient(circle at 24% -10%, #53616a 0, #30434d 17%, #182c36 34%, var(--bg) 64%, var(--bg) 100%);
   color: var(--text);
   font-family: 'DM Sans', system-ui, sans-serif;
 }
@@ -59,7 +59,7 @@ button, input, textarea, select { font: inherit; }
   z-index: -1;
   inset: 13% -10% 9% -8%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 42% 50%, rgba(98, 226, 218, .34) 0, rgba(52, 174, 179, .18) 34%, transparent 72%);
+  background: radial-gradient(ellipse at 42% 50%, rgba(5, 18, 25, .64) 0, rgba(17, 54, 63, .46) 38%, transparent 74%);
   content: '';
   filter: blur(18px);
   pointer-events: none;
