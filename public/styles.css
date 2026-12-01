@@ -19,7 +19,7 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  background: radial-gradient(circle at 72% -10%, #173b40 0, var(--bg) 38%, var(--bg) 100%);
+  background: radial-gradient(circle at 30% -12%, #10373b 0, #0b2428 24%, var(--bg) 52%, var(--bg) 100%);
   color: var(--text);
   font-family: 'DM Sans', system-ui, sans-serif;
 }
@@ -53,8 +53,25 @@ button, input, textarea, select { font: inherit; }
   margin-bottom: 28px;
 }
 .topbar > div:first-child { min-width: 0; }
-.brand-block { display: flex; min-width: 0; align-items: center; }
-.brand-logo { display: block; width: 270px; height: 126px; object-fit: contain; object-position: left center; }
+.brand-block { position: relative; display: flex; min-width: 0; align-items: center; isolation: isolate; }
+.brand-block::before {
+  position: absolute;
+  z-index: -1;
+  inset: 13% -10% 9% -8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 42% 50%, rgba(98, 226, 218, .34) 0, rgba(52, 174, 179, .18) 34%, transparent 72%);
+  content: '';
+  filter: blur(18px);
+  pointer-events: none;
+}
+.brand-logo {
+  display: block;
+  width: 270px;
+  height: 126px;
+  object-fit: contain;
+  object-position: left center;
+  filter: drop-shadow(0 0 2px rgba(174, 255, 250, .88)) drop-shadow(0 0 11px rgba(72, 224, 220, .5));
+}
 .eyebrow, .section-kicker {
   font-size: 10px;
   letter-spacing: .17em;
