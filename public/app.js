@@ -15,6 +15,7 @@ const state = {
 };
 const controls = {
   text: $('textInput'),
+  pageMode: $('pageModeInput'),
   font: $('fontSelect'),
   animation: $('animationSelect'),
   size: $('sizeInput'),
@@ -50,6 +51,9 @@ const outputs = {
   signatureGap: $('signatureGapValue'),
 };
 const fontPicker = $('fontPicker');
+const positionButtons = [...document.querySelectorAll('.position-point')];
+const xQuickInput = $('xQuickInput');
+const yQuickInput = $('yQuickInput');
 const FONT_GROUPS = [
   { label: 'Classici', note: 'Eleganti e poetici', fonts: ['Cormorant Garamond', 'Playfair Display', 'Libre Baskerville', 'EB Garamond', 'Lora', 'Cinzel'] },
   { label: 'Moderni', note: 'Puliti e contemporanei', fonts: ['DM Sans', 'Space Grotesk', 'Montserrat', 'Raleway', 'Arial', 'Trebuchet MS'] },
@@ -342,6 +346,14 @@ function applyAlignmentAnchor() {
   if (anchor) controls.x.value = anchor;
 }
 
+function splitTextPages(value) {
+  const pages = normalizeText(value)
+    .split(/^\s*---\s*$/m)
+    .map((page) => page.trim())
+    .filter(Boolean);
+  return pages.length ? pages : [''];
+}
+
 function updateLabels() {
   outputs.size.textContent = `${controls.size.value}%`;
   outputs.width.textContent = `${controls.width.value}%`;
@@ -358,6 +370,14 @@ function updateLabels() {
   outputs.signatureSize.textContent = `${controls.signatureSize.value}%`;
   outputs.signatureSpeed.textContent = `${controls.signatureSpeed.value}×`;
   outputs.signatureGap.textContent = `${controls.signatureGap.value}%`;
+  xQuickInput.value = controls.x.value;
+  yQuickInput.value = controls.y.value;
+  $('xQuickValue').textContent = `${controls.x.value}%`;
+  $('yQuickValue').textContent = `${controls.y.value}%`;
+  positionButtons.forEach((button) => {
+    const [x, y] = button.dataset.position.split(',');
+    button.classList.toggle('selected', x === controls.x.value && y === controls.y.value);
+  });
   state.duration = Number(controls.duration.value);
   updateFontPreview();
 }
@@ -384,6 +404,23 @@ Object.values(controls).forEach((el) => {
     saveSettings();
     if (el !== controls.text) syncPresetButtons('');
     if (!state.playing) drawFrame(0.55);
+  });
+});
+
+xQuickInput.addEventListener('input', () => {
+  controls.x.value = xQuickInput.value;
+  controls.x.dispatchEvent(new Event('input', { bubbles: true }));
+});
+yQuickInput.addEventListener('input', () => {
+  controls.y.value = yQuickInput.value;
+  controls.y.dispatchEvent(new Event('input', { bubbles: true }));
+});
+positionButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    const [x, y] = button.dataset.position.split(',');
+    controls.x.value = x;
+    controls.y.value = y;
+    controls.x.dispatchEvent(new Event('input', { bubbles: true }));
   });
 });
 
@@ -484,7 +521,15 @@ function wrapText(text, maxWidth, font) {
 }
 
 function drawText(progress) {
-  const text = normalizeText(controls.text.value);
+  const allText = normalizeText(controls.text.value);
+  const pages = controls.pageMode.checked ? splitTextPages(allText) : [allText];
+  const pageIndex = Math.min(pages.length - 1, Math.floor(progress * pages.length));
+  const pageProgress = pages.length > 1
+    ? Math.min(1, progress * pages.length - pageIndex)
+    : progress;
+  const text = pages[pageIndex];
+  const isLastPage = pageIndex === pages.length - 1;
+  progress = pageProgress;
   const requestedFontSize = Math.max(24, canvas.width * Number(controls.size.value) / 100);
   const requestedWidth = canvas.width * Number(controls.width.value) / 100;
   const rawX = canvas.width * Number(controls.x.value) / 100;
@@ -511,7 +556,7 @@ function drawText(progress) {
   const signatureText = normalizeText(controls.signature.value).trim();
   const signatureGap = canvas.height * Number(controls.signatureGap.value) / 100;
   const signatureFontSize = Math.max(20, canvas.width * Number(controls.signatureSize.value) / 100);
-  const signatureHeight = signatureText ? signatureFontSize * 1.15 + signatureGap : 0;
+  const signatureHeight = signatureText && isLastPage ? signatureFontSize * 1.15 + signatureGap : 0;
   while (fontSize > 16 && lines.length * lineHeight + signatureHeight > maxHeight) {
     fontSize = Math.max(16, fontSize * 0.92);
     font = `600 ${fontSize}px "${controls.font.value}", sans-serif`;
@@ -656,7 +701,7 @@ function drawText(progress) {
     }
     y += lineHeight;
   }
-  if (signatureText) {
+  if (signatureText && isLastPage) {
     const signatureSpeed = Number(controls.signatureSpeed.value);
     const signatureDuration = Math.min(0.28, Math.max(0.12, 0.22 / Math.max(0.1, signatureSpeed)));
     const signatureReveal = Math.min(1, Math.max(0, (progress - textRevealEnd) / signatureDuration) * signatureSpeed);
