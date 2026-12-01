@@ -336,6 +336,12 @@ function restoreSettings() {
   }
 }
 
+function applyAlignmentAnchor() {
+  const anchors = { left: '8', center: '50', right: '92' };
+  const anchor = anchors[controls.align.value];
+  if (anchor) controls.x.value = anchor;
+}
+
 function updateLabels() {
   outputs.size.textContent = `${controls.size.value}%`;
   outputs.width.textContent = `${controls.width.value}%`;
@@ -379,6 +385,13 @@ Object.values(controls).forEach((el) => {
     if (el !== controls.text) syncPresetButtons('');
     if (!state.playing) drawFrame(0.55);
   });
+});
+
+controls.align.addEventListener('change', () => {
+  applyAlignmentAnchor();
+  updateLabels();
+  saveSettings();
+  if (!state.playing) drawFrame(0.55);
 });
 
 document.querySelectorAll('.preset-button').forEach((button) => {
@@ -818,6 +831,7 @@ async function exportVideo() {
 populateFontSelect();
 renderFontPicker();
 restoreSettings();
+applyAlignmentAnchor();
 updateLabels();
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
