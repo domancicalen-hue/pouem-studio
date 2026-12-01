@@ -1,11 +1,11 @@
-const CACHE = 'pouem-studio-v6';
+const CACHE = 'pouem-studio-v7';
 const APP_SCOPE = self.registration.scope;
 const assetUrl = (path) => new URL(path, APP_SCOPE).href;
 const CORE = [
   assetUrl('./'),
   assetUrl('index.html'),
-  assetUrl('styles.css?v=20261201-04'),
-  assetUrl('app.js?v=20261201-04'),
+  assetUrl('styles.css?v=20261202-01'),
+  assetUrl('app.js?v=20261202-01'),
   assetUrl('manifest.webmanifest'),
   assetUrl('manus-routes.json'),
   assetUrl('brand/pouem-logos/app/pouem-pwa-plastic-teal-192.png'),

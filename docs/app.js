@@ -15,7 +15,7 @@ const state = {
 };
 const controls = {
   text: $('textInput'),
-  pageMode: $('pageModeInput'),
+  screenDuration: $('screenDurationSelect'),
   font: $('fontSelect'),
   animation: $('animationSelect'),
   size: $('sizeInput'),
@@ -31,6 +31,7 @@ const controls = {
   align: $('alignSelect'),
   shadow: $('shadowInput'),
   glow: $('glowInput'),
+  sparkle: $('sparkleInput'),
   signature: $('signatureInput'),
   signatureFont: $('signatureFontSelect'),
   signatureSize: $('signatureSizeInput'),
@@ -57,8 +58,9 @@ const yQuickInput = $('yQuickInput');
 const FONT_GROUPS = [
   { label: 'Classici', note: 'Eleganti e poetici', fonts: ['Cormorant Garamond', 'Playfair Display', 'Libre Baskerville', 'EB Garamond', 'Lora', 'Cinzel'] },
   { label: 'Moderni', note: 'Puliti e contemporanei', fonts: ['DM Sans', 'Space Grotesk', 'Montserrat', 'Raleway', 'Arial', 'Trebuchet MS'] },
-  { label: 'Display / social', note: 'Grandi e molto visibili', fonts: ['Anton', 'Bebas Neue', 'Oswald', 'Archivo Black', 'Abril Fatface', 'Bangers'] },
-  { label: 'Carattere', note: 'Marcati e riconoscibili', fonts: ['Special Elite', 'Permanent Marker', 'Georgia', 'Courier New'] },
+  { label: 'Display / social', note: 'Grandi e molto visibili', fonts: ['Anton', 'Bebas Neue', 'Oswald', 'Archivo Black', 'Abril Fatface', 'Bangers', 'Pacifico'] },
+  { label: 'Manoscritti', note: 'Caldi e personali', fonts: ['Dancing Script', 'Great Vibes', 'Allura', 'Caveat', 'Permanent Marker'] },
+  { label: 'Carattere', note: 'Marcati e riconoscibili', fonts: ['Special Elite', 'Georgia', 'Courier New', 'Trebuchet MS'] },
 ];
 const FONT_OPTIONS = FONT_GROUPS.flatMap((group) => group.fonts);
 const SETTINGS_KEY = 'poetry-video-maker-settings-v1';
@@ -348,13 +350,29 @@ function applyAlignmentAnchor() {
 
 function splitTextPages(value) {
   const pages = normalizeText(value)
-    .split(/^\s*---\s*$/m)
+    .split(/(?:^|\n)\s*(?:⟦\s*SCHERMATA\s*⟧|---)\s*(?=\n|$)/i)
     .map((page) => page.trim())
     .filter(Boolean);
   return pages.length ? pages : [''];
 }
 
+function insertScreenBreak() {
+  const field = controls.text;
+  const start = field.selectionStart ?? field.value.length;
+  const end = field.selectionEnd ?? start;
+  const before = field.value.slice(0, start).replace(/\s*$/, '');
+  const after = field.value.slice(end).replace(/^\s*/, '');
+  field.value = `${before}\n\n⟦ SCHERMATA ⟧\n\n${after}`;
+  const cursor = before.length + '\n\n⟦ SCHERMATA ⟧\n\n'.length;
+  field.focus();
+  field.setSelectionRange(cursor, cursor);
+  saveSettings();
+  updateLabels();
+  if (state.loaded && !state.playing) drawFrame(0.55);
+}
+
 function updateLabels() {
+  const screenCount = splitTextPages(normalizeText(controls.text.value)).length;
   outputs.size.textContent = `${controls.size.value}%`;
   outputs.width.textContent = `${controls.width.value}%`;
   outputs.speed.textContent = `${controls.speed.value}×`;
@@ -365,7 +383,9 @@ function updateLabels() {
   if (!controls.longDuration.checked && Number(controls.duration.value) > 30) {
     controls.duration.value = '30';
   }
-  outputs.duration.textContent = `${controls.duration.value}s`;
+  outputs.duration.textContent = screenCount > 1
+    ? `${screenCount * (Number(controls.screenDuration.value) || 4)}s`
+    : `${controls.duration.value}s`;
   outputs.color.textContent = controls.color.value;
   outputs.signatureSize.textContent = `${controls.signatureSize.value}%`;
   outputs.signatureSpeed.textContent = `${controls.signatureSpeed.value}×`;
@@ -378,7 +398,9 @@ function updateLabels() {
     const [x, y] = button.dataset.position.split(',');
     button.classList.toggle('selected', x === controls.x.value && y === controls.y.value);
   });
-  state.duration = Number(controls.duration.value);
+  state.duration = screenCount > 1
+    ? screenCount * (Number(controls.screenDuration.value) || 4)
+    : Number(controls.duration.value);
   updateFontPreview();
 }
 
@@ -405,6 +427,13 @@ Object.values(controls).forEach((el) => {
     if (el !== controls.text) syncPresetButtons('');
     if (!state.playing) drawFrame(0.55);
   });
+});
+
+$('screenBreakButton').addEventListener('click', insertScreenBreak);
+controls.screenDuration.addEventListener('change', () => {
+  updateLabels();
+  saveSettings();
+  if (!state.playing) drawFrame(0.55);
 });
 
 xQuickInput.addEventListener('input', () => {
@@ -522,13 +551,16 @@ function wrapText(text, maxWidth, font) {
 
 function drawText(progress) {
   const allText = normalizeText(controls.text.value);
-  const pages = controls.pageMode.checked ? splitTextPages(allText) : [allText];
+  const pages = splitTextPages(allText);
+  const pageDuration = Math.max(0.1, Number(controls.screenDuration.value) || 4);
   const pageIndex = Math.min(pages.length - 1, Math.floor(progress * pages.length));
-  const pageProgress = pages.length > 1
-    ? Math.min(1, progress * pages.length - pageIndex)
-    : progress;
+  const pageProgress = pages.length > 1 ? Math.min(1, progress * pages.length - pageIndex) : progress;
   const text = pages[pageIndex];
   const isLastPage = pageIndex === pages.length - 1;
+  const transition = pages.length > 1 ? Math.min(0.2, 0.45 / pageDuration) : 0;
+  const pageAlpha = pages.length > 1
+    ? Math.min(1, pageProgress / Math.max(0.01, transition), (1 - pageProgress) / Math.max(0.01, transition))
+    : 1;
   progress = pageProgress;
   const requestedFontSize = Math.max(24, canvas.width * Number(controls.size.value) / 100);
   const requestedWidth = canvas.width * Number(controls.width.value) / 100;
@@ -603,6 +635,20 @@ function drawText(progress) {
     textSlide = (1 - entrance) * fontSize * 1.4;
     alpha = Math.min(1, entrance * 1.25);
   }
+  if (mode === 'pulse') {
+    const breath = (Math.sin(progress * Math.PI * 2.4 * speed) + 1) / 2;
+    textScale = 0.985 + breath * 0.015;
+    alpha = 0.82 + breath * 0.18;
+  }
+  if (mode === 'drift') {
+    offsetY = Math.sin(progress * Math.PI * 2 * speed) * fontSize * 0.16;
+    textSlide = Math.cos(progress * Math.PI * 1.5 * speed) * fontSize * 0.12;
+  }
+  if (mode === 'shimmer') {
+    const entrance = Math.min(1, progress * speed * 1.35);
+    alpha = Math.min(1, entrance * 1.25);
+    textScale = 0.97 + entrance * 0.03;
+  }
   const textRevealEnd = mode === 'typewriter'
     ? Math.min(1, 0.8 / Math.max(0.01, speed))
     : mode === 'words'
@@ -615,7 +661,11 @@ function drawText(progress) {
             ? Math.min(1, 1 / Math.max(0.01, speed * 1.35))
             : mode === 'blur'
               ? Math.min(1, 1 / Math.max(0.01, speed * 1.45))
-              : 0;
+              : mode === 'pulse' || mode === 'drift' || mode === 'shimmer'
+                ? Math.min(1, 1 / Math.max(0.01, speed * 1.35))
+                : 0;
+
+  alpha *= pageAlpha;
 
   ctx.save();
   ctx.font = font;
@@ -700,6 +750,25 @@ function drawText(progress) {
       ctx.textAlign = controls.align.value;
     }
     y += lineHeight;
+  }
+  if (controls.sparkle.checked) {
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.72;
+    ctx.fillStyle = controls.color.value;
+    for (let index = 0; index < 16; index += 1) {
+      const seed = Math.sin(index * 91.17 + pageIndex * 13.7) * 43758.5453;
+      const random = seed - Math.floor(seed);
+      const sx = edgePadding + random * (canvas.width - edgePadding * 2);
+      const sy = edgePadding + ((random * 1.73) % 1) * (canvas.height - edgePadding * 2);
+      const size = 1.5 + ((index + progress * 8) % 3);
+      ctx.globalAlpha = alpha * (0.18 + (((index * 17) % 7) / 10));
+      ctx.fillRect(sx, sy, size, size);
+      if (index % 4 === 0) {
+        ctx.fillRect(sx - size * 1.8, sy + size / 2, size * 4.6, 1);
+        ctx.fillRect(sx + size / 2, sy - size * 1.8, 1, size * 4.6);
+      }
+    }
+    ctx.restore();
   }
   if (signatureText && isLastPage) {
     const signatureSpeed = Number(controls.signatureSpeed.value);

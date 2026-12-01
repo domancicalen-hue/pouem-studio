@@ -6,19 +6,19 @@
     <meta name="theme-color" content="#07191b" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="512x512" href="./brand/pouem-logos/app/pouem-pwa-plastic-teal-512.png" />
-    <link rel="apple-touch-icon" href="./brand/pouem-logos/app/pouem-pwa-plastic-teal-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/brand/pouem-logos/app/pouem-pwa-plastic-teal-512.png" />
+    <link rel="apple-touch-icon" href="/brand/pouem-logos/app/pouem-pwa-plastic-teal-192.png" />
     <title>Pou’em Studio — Words in motion.</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Allura&family=Anton&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@500;600;700&family=EB+Garamond:wght@500;600;700&family=Great+Vibes&family=Libre+Baskerville:wght@400;700&family=Lora:wght@500;600;700&family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@500;600;700&family=Raleway:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=20261201-03" />
+    <link rel="stylesheet" href="/styles.css?v=20261202-01" />
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
-        <div class="brand-block"><img class="brand-logo" src="./brand/pouem-logos/app/pouem-studio-ui-transparent-v2.png" alt="Pou’em Studio — Words in motion" /></div>
+        <div class="brand-block"><img class="brand-logo" src="/brand/pouem-logos/app/pouem-studio-ui-transparent-v2.png" alt="Pou’em Studio — Words in motion" /></div>
         <div class="top-actions"><button id="installButton" class="install-button" hidden>＋ Installa</button><div class="status-pill"><span class="status-dot"></span> locale</div></div>
       </header>
 
@@ -37,6 +37,24 @@
             <button id="playButton" class="button secondary" disabled>▶ Anteprima</button>
             <button id="exportButton" class="button accent" disabled>Esporta MP4</button>
           </div>
+          <section class="position-quick" aria-label="Posizione del testo">
+            <div class="position-quick-heading"><div><span class="section-kicker">POSIZIONE</span><strong>Dove vuoi il testo?</strong></div><small>Tocca una zona</small></div>
+            <div class="position-map" role="group" aria-label="Scelta rapida della posizione del testo">
+              <button type="button" class="position-point" data-position="8,18" aria-label="In alto a sinistra">↖<span>alto</span></button>
+              <button type="button" class="position-point" data-position="50,18" aria-label="In alto al centro">↑<span>alto</span></button>
+              <button type="button" class="position-point" data-position="92,18" aria-label="In alto a destra">↗<span>alto</span></button>
+              <button type="button" class="position-point" data-position="8,50" aria-label="Al centro a sinistra">←<span>centro</span></button>
+              <button type="button" class="position-point" data-position="50,50" aria-label="Al centro">•<span>centro</span></button>
+              <button type="button" class="position-point" data-position="92,50" aria-label="Al centro a destra">→<span>centro</span></button>
+              <button type="button" class="position-point" data-position="8,82" aria-label="In basso a sinistra">↙<span>basso</span></button>
+              <button type="button" class="position-point" data-position="50,82" aria-label="In basso al centro">↓<span>basso</span></button>
+              <button type="button" class="position-point" data-position="92,82" aria-label="In basso a destra">↘<span>basso</span></button>
+            </div>
+            <div class="position-fine">
+              <div><label class="field-label">Orizzontale <output id="xQuickValue">50%</output></label><input id="xQuickInput" type="range" min="8" max="92" value="50" aria-label="Regolazione orizzontale" /></div>
+              <div><label class="field-label">Altezza <output id="yQuickValue">72%</output></label><input id="yQuickInput" type="range" min="10" max="90" value="72" aria-label="Regolazione altezza" /></div>
+            </div>
+          </section>
         </div>
 
         <aside class="controls-panel panel">
@@ -47,9 +65,14 @@
 Not because they stopped caring.
 
 But because staying hurt more.</textarea>
+          <div class="screen-box">
+            <div class="screen-heading"><span class="field-label">Cambio testo</span><small>Decidi tu dove cambia</small></div>
+            <div class="screen-actions"><button id="screenBreakButton" type="button" class="button secondary">＋ Nuova schermata</button><label class="screen-duration"><span>Durata</span><select id="screenDurationSelect"><option value="2">2 s</option><option value="4" selected>4 s</option><option value="6">6 s</option></select></label></div>
+            <small class="screen-help">Metti il cursore nel testo e premi “Nuova schermata”. Ogni blocco può avere una parola, una riga o più righe.</small>
+          </div>
           <div class="control-grid two">
             <div><label class="field-label" for="fontSelect">Scegli il font</label><select id="fontSelect" class="visually-hidden"><option value="Cormorant Garamond">Cormorant Garamond</option><option value="Playfair Display">Playfair Display</option><option value="Libre Baskerville">Libre Baskerville</option><option value="DM Sans">DM Sans</option><option value="Space Grotesk">Space Grotesk</option><option value="Special Elite">Special Elite</option><option value="Georgia">Georgia</option><option value="Arial">Arial</option><option value="Courier New">Courier New</option><option value="Trebuchet MS">Trebuchet MS</option></select><div id="fontPicker" class="font-picker" role="listbox" aria-label="Scegli il font"></div><div id="fontPreview" class="font-preview">Some people leave quietly.</div></div>
-            <div><label class="field-label" for="animationSelect">Animazione</label><select id="animationSelect"><option value="typewriter">Macchina da scrivere</option><option value="fade">Dissolvenza morbida</option><option value="rise">Salita delicata</option><option value="words">Parole progressive</option><option value="softzoom">Zoom cinematografico</option><option value="blur">Messa a fuoco</option><option value="slide">Entrata laterale</option><option value="static">Statica</option></select></div>
+            <div><label class="field-label" for="animationSelect">Animazione</label><select id="animationSelect"><option value="typewriter">Macchina da scrivere</option><option value="fade">Dissolvenza morbida</option><option value="rise">Salita delicata</option><option value="words">Parole progressive</option><option value="softzoom">Zoom cinematografico</option><option value="blur">Messa a fuoco</option><option value="slide">Entrata laterale</option><option value="pulse">Respiro luminoso</option><option value="drift">Deriva poetica</option><option value="shimmer">Scintillio</option><option value="static">Statica</option></select></div>
           </div>
           <div class="control-grid two">
             <div><label class="field-label" for="styleSelect">Stile testo</label><select id="styleSelect"><option value="clean">Pulito</option><option value="outline-white">Bordo bianco</option><option value="outline-black">Bordo nero</option><option value="outline-pink">Bordo rosa</option><option value="outline-blue">Bordo azzurro</option><option value="neon-pink">Neon rosa</option><option value="neon-blue">Neon azzurro</option><option value="block-shadow">Titolo social</option></select></div>
@@ -74,10 +97,8 @@ But because staying hurt more.</textarea>
             <div class="speed-control"><label class="field-label">Velocità macchina da scrivere <output id="speedValue">1×</output></label><input id="speedInput" type="range" min="0.25" max="3" step="0.25" value="1" /></div>
             <div><label class="field-label">Durata testo <output id="durationValue">12s</output></label><input id="durationInput" type="range" min="3" max="30" value="12" /></div>
           </div>
-          <div class="control-grid two sliders">
-            <div><label class="field-label">Posizione X <output id="xValue">50%</output></label><input id="xInput" type="range" min="8" max="92" value="50" /></div>
-            <div><label class="field-label">Altezza testo <output id="yValue">72%</output></label><input id="yInput" type="range" min="10" max="90" value="72" /></div>
-          </div>
+          <input id="xInput" type="range" min="8" max="92" value="50" hidden />
+          <input id="yInput" type="range" min="10" max="90" value="72" hidden />
           <div class="control-grid two sliders">
             <div><label class="field-label">Interlinea <output id="lineValue">1.2</output></label><input id="lineInput" type="range" min="0.9" max="1.8" step="0.05" value="1.2" /></div>
             <div></div>
@@ -99,12 +120,12 @@ But because staying hurt more.</textarea>
             <div><label class="field-label" for="colorInput">Colore testo</label><div class="color-row"><input id="colorInput" type="color" value="#fff8ea" /><span id="colorHex">#fff8ea</span></div></div>
             <div><label class="field-label" for="alignSelect">Allineamento</label><select id="alignSelect"><option value="center">Centrato</option><option value="left">Sinistra</option><option value="right">Destra</option></select></div>
           </div>
-          <div class="effects-box"><span class="field-label">Dettagli</span><label class="check"><input id="shadowInput" type="checkbox" checked /> Ombra morbida</label><label class="check"><input id="glowInput" type="checkbox" /> Bagliore leggero</label></div>
+          <div class="effects-box"><span class="field-label">Dettagli</span><label class="check"><input id="shadowInput" type="checkbox" checked /> Ombra morbida</label><label class="check"><input id="glowInput" type="checkbox" /> Bagliore leggero</label><label class="check"><input id="sparkleInput" type="checkbox" /> Glitter discreto</label></div>
           <div id="message" class="message" role="status">Carica un video per attivare l’anteprima.</div>
         </aside>
       </section>
     </main>
     <video id="sourceVideo" playsinline crossorigin="anonymous"></video>
-    <script type="module" src="./app.js?v=20261201-03"></script>
+    <script type="module" src="/app.js?v=20261202-01"></script>
   </body>
 </html>
