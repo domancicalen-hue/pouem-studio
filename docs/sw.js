@@ -1,4 +1,4 @@
-const CACHE = 'pouem-studio-v3';
+const CACHE = 'pouem-studio-v4';
 const APP_SCOPE = self.registration.scope;
 const assetUrl = (path) => new URL(path, APP_SCOPE).href;
 const CORE = [
@@ -11,6 +11,7 @@ const CORE = [
   assetUrl('brand/pouem-logos/app/pouem-pwa-plastic-teal-192.png'),
   assetUrl('brand/pouem-logos/app/pouem-pwa-plastic-teal-512.png'),
   assetUrl('brand/pouem-logos/app/pouem-studio-ui-transparent.png'),
+  assetUrl('brand/pouem-logos/app/pouem-studio-ui-transparent-v2.png'),
   assetUrl('ffmpeg/worker.js'),
   assetUrl('ffmpeg/const.js'),
   assetUrl('ffmpeg/errors.js'),
