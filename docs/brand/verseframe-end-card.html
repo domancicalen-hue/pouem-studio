@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1">
+<title>VerseFrame End Card</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(0, 122, 158, .20) 0%, rgba(0, 38, 56, .13) 25%, transparent 53%),
+      radial-gradient(ellipse at 50% 73%, rgba(20, 91, 117, .13) 0%, transparent 40%),
+      #050b12;
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #f7f0e3;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(1,7,13,.22), transparent 35%, rgba(0,0,0,.30));
+    pointer-events: none;
+  }
+  .card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 90px 128px;
+    position: relative;
+  }
+  .eyebrow {
+    margin: 0 0 48px;
+    color: #94dce8;
+    font: 600 20px/1.2 Arial, sans-serif;
+    letter-spacing: .34em;
+    text-transform: uppercase;
+  }
+  .logo-wrap {
+    width: 720px;
+    height: 720px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 185, 218, .17), rgba(0, 42, 63, .03) 62%, transparent 72%);
+    filter: drop-shadow(0 0 34px rgba(0, 169, 208, .16));
+  }
+  .logo {
+    width: 680px;
+    height: 680px;
+    object-fit: cover;
+    border-radius: 36px;
+    display: block;
+  }
+  .rule {
+    width: 250px;
+    height: 1px;
+    margin: 62px 0 32px;
+    background: linear-gradient(90deg, transparent, #6dbbc5, transparent);
+    opacity: .8;
+  }
+  h1 {
+    margin: 0;
+    font: 500 66px/1 Georgia, 'Times New Roman', serif;
+    letter-spacing: .035em;
+  }
+  .tagline {
+    margin: 24px 0 0;
+    color: #acd5da;
+    font: 400 25px/1.2 Arial, sans-serif;
+    letter-spacing: .18em;
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">VERSEFRAME / STUDIO</p>
+    <div class="logo-wrap">
+      <img class="logo" src="verseframe-inkfilm-resin-backlight-teal.png" alt="VerseFrame film V and calligraphic F logo">
+    </div>
+    <div class="rule"></div>
+    <h1>VerseFrame</h1>
+    <p class="tagline">Words that move.</p>
+  </main>
+</body>
+</html>

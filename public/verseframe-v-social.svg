@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="VerseFrame classic V social logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#20152f"/><stop offset="1" stop-color="#431d4b"/></linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdfbd"/><stop offset=".48" stop-color="#f18aa8"/><stop offset="1" stop-color="#9b63df"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <path d="M190 236h156l166 388 166-388h156L578 798h-132z" fill="url(#ink)"/>
+  <path d="M264 236h82l164 382-42 72z" fill="#fff4df" opacity=".56"/>
+  <path d="M760 236h74L592 798h-76z" fill="#5c3b9d" opacity=".55"/>
+  <path d="M458 522l108 63-108 63z" fill="#321b43"/>
+  <path d="M207 824h610" stroke="#ffcfb3" stroke-width="12" stroke-linecap="round" opacity=".86"/>
+  <path d="M356 862h312" stroke="#ffcfb3" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+  <circle cx="777" cy="178" r="16" fill="#ffcfb3"/><circle cx="826" cy="215" r="8" fill="#f18aa8"/>
+</svg>

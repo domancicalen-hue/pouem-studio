@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="VerseFrame classic V monochrome logo">
+  <rect width="1024" height="1024" rx="220" fill="#151515"/>
+  <path d="M190 236h156l166 388 166-388h156L578 798h-132z" fill="#f5eee3"/>
+  <path d="M264 236h82l164 382-42 72z" fill="#ffffff" opacity=".72"/>
+  <path d="M760 236h74L592 798h-76z" fill="#bdb5aa" opacity=".62"/>
+  <path d="M458 522l108 63-108 63z" fill="#151515"/>
+  <path d="M207 824h610" stroke="#f5eee3" stroke-width="12" stroke-linecap="round"/>
+  <path d="M356 862h312" stroke="#f5eee3" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+</svg>

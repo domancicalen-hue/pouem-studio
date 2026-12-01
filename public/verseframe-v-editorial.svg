@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="VerseFrame classic V editorial logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#171923"/><stop offset="1" stop-color="#2b2734"/></linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7eee0"/><stop offset="1" stop-color="#d9b98b"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <path d="M204 238h152l156 382 156-382h152L578 792h-132z" fill="url(#ink)"/>
+  <path d="M278 238h88l146 355-42 74z" fill="#fff8ec" opacity=".78"/>
+  <path d="M746 238h74L592 792h-78z" fill="#b98769" opacity=".58"/>
+  <path d="M463 514l98 58-98 58z" fill="#24202b"/>
+  <path d="M212 820h600" stroke="#d9b98b" stroke-width="10" stroke-linecap="round" opacity=".72"/>
+  <path d="M354 858h316" stroke="#d9b98b" stroke-width="5" stroke-linecap="round" opacity=".42"/>
+</svg>

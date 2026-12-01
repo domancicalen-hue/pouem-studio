@@ -1,0 +1,14 @@
+{
+  "name": "Pou’em Studio — Words in motion.",
+  "short_name": "Pou’em Studio",
+  "description": "Create cinematic text videos with animated words.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07191b",
+  "theme_color": "#07191b",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "./brand/pouem-logos/app/pouem-pwa-plastic-teal-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./brand/pouem-logos/app/pouem-pwa-plastic-teal-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
