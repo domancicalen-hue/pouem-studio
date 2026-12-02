@@ -12,6 +12,9 @@ const state = {
   audioContext: null,
   audioSource: null,
   audioDestination: null,
+  ambientAudio: null,
+  ambientObjectUrl: null,
+  ambientSource: null,
 };
 const controls = {
   text: $('textInput'),
@@ -32,6 +35,13 @@ const controls = {
   shadow: $('shadowInput'),
   glow: $('glowInput'),
   sparkle: $('sparkleInput'),
+  overlayColor: $('overlayColorInput'),
+  overlayOpacity: $('overlayOpacityInput'),
+  backdrop: $('backdropSelect'),
+  backdropOpacity: $('backdropOpacityInput'),
+  vignette: $('vignetteInput'),
+  audio: $('audioInput'),
+  exportFormat: $('exportFormatSelect'),
   signature: $('signatureInput'),
   signatureFont: $('signatureFontSelect'),
   signatureSize: $('signatureSizeInput'),
@@ -50,6 +60,9 @@ const outputs = {
   signatureSize: $('signatureSizeValue'),
   signatureSpeed: $('signatureSpeedValue'),
   signatureGap: $('signatureGapValue'),
+  overlayOpacity: $('overlayOpacityValue'),
+  backdropOpacity: $('backdropOpacityValue'),
+  overlayColor: $('overlayColorValue'),
 };
 const fontPicker = $('fontPicker');
 const positionButtons = [...document.querySelectorAll('.position-point')];
@@ -329,6 +342,7 @@ function applyPreset(name) {
 function saveSettings() {
   const data = {};
   Object.entries(controls).forEach(([key, el]) => {
+    if (el.type === 'file') return;
     data[key] = el.type === 'checkbox' ? el.checked : el.value;
   });
   data.text = normalizeText(data.text);
@@ -340,6 +354,7 @@ function restoreSettings() {
     const data = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
     if (!data) return;
     Object.entries(controls).forEach(([key, el]) => {
+      if (el.type === 'file') return;
       if (data[key] === undefined) return;
       if (el.type === 'checkbox') el.checked = Boolean(data[key]);
       else el.value = key === 'text' ? normalizeText(data[key]) : data[key];
@@ -363,6 +378,26 @@ function splitTextPages(value) {
     .map((page) => page.trim())
     .filter(Boolean);
   return pages.length ? pages : [''];
+}
+
+function renderScreenTimeline() {
+  const timeline = $('screenTimeline');
+  if (!timeline) return;
+  const pages = splitTextPages(normalizeText(controls.text.value));
+  timeline.innerHTML = pages.map((page, index) => `<button type="button" class="timeline-segment" data-screen-index="${index}" title="Schermata ${index + 1}"><span>${index + 1}</span><small>${(page || 'Vuota').replace(/[<>]/g, '').slice(0, 22)}</small></button>`).join('');
+  timeline.querySelectorAll('.timeline-segment').forEach((button) => {
+    button.addEventListener('click', () => {
+      const marker = `⟦ SCHERMATA ⟧`;
+      const parts = normalizeText(controls.text.value).split(/(?:^|\n)\s*(?:⟦\s*SCHERMATA\s*⟧|---)\s*(?=\n|$)/i);
+      const index = Number(button.dataset.screenIndex);
+      if (index <= 0) controls.text.focus();
+      else {
+        const position = parts.slice(0, index).join(`\n\n${marker}\n\n`).length + `\n\n${marker}\n\n`.length;
+        controls.text.focus();
+        controls.text.setSelectionRange(position, position);
+      }
+    });
+  });
 }
 
 function insertScreenBreak() {
@@ -399,6 +434,9 @@ function updateLabels() {
   outputs.signatureSize.textContent = `${controls.signatureSize.value}%`;
   outputs.signatureSpeed.textContent = `${controls.signatureSpeed.value}×`;
   outputs.signatureGap.textContent = `${controls.signatureGap.value}%`;
+  outputs.overlayOpacity.textContent = `${controls.overlayOpacity.value}%`;
+  outputs.backdropOpacity.textContent = `${controls.backdropOpacity.value}%`;
+  outputs.overlayColor.textContent = controls.overlayColor.value;
   xQuickInput.value = controls.x.value;
   yQuickInput.value = controls.y.value;
   $('xQuickValue').textContent = `${controls.x.value}%`;
@@ -411,6 +449,7 @@ function updateLabels() {
     ? screenCount * (Number(controls.screenDuration.value) || 4)
     : Number(controls.duration.value);
   updateFontPreview();
+  renderScreenTimeline();
 }
 
 // L’esportazione non può durare più del filmato sorgente: altrimenti il
@@ -439,6 +478,17 @@ Object.values(controls).forEach((el) => {
 });
 
 $('screenBreakButton').addEventListener('click', insertScreenBreak);
+controls.audio.addEventListener('change', () => {
+  const file = controls.audio.files?.[0];
+  if (!file) return;
+  if (state.ambientObjectUrl) URL.revokeObjectURL(state.ambientObjectUrl);
+  state.ambientObjectUrl = URL.createObjectURL(file);
+  state.ambientAudio = new Audio(state.ambientObjectUrl);
+  state.ambientAudio.loop = true;
+  state.ambientAudio.volume = 0.35;
+  $('audioName').textContent = `${file.name} · volume 35%`;
+  if (state.playing) state.ambientAudio.play().catch(() => {});
+});
 controls.screenDuration.addEventListener('change', () => {
   updateLabels();
   saveSettings();
@@ -513,6 +563,25 @@ function fitVideo() {
   const w = vw * scale;
   const h = vh * scale;
   ctx.drawImage(video, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+}
+
+function drawAtmosphere() {
+  const opacity = Number(controls.overlayOpacity.value) / 100;
+  if (opacity > 0) {
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = controls.overlayColor.value;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+  if (controls.vignette.checked) {
+    const gradient = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) * 0.2, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.72);
+    gradient.addColorStop(0, 'rgba(0,0,0,0)');
+    gradient.addColorStop(0.68, 'rgba(0,0,0,.08)');
+    gradient.addColorStop(1, 'rgba(0,0,0,.72)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
 }
 
 function wrapText(text, maxWidth, font) {
@@ -691,6 +760,22 @@ function drawText(progress) {
   ctx.beginPath();
   ctx.rect(edgePadding, edgePadding, canvas.width - edgePadding * 2, canvas.height - edgePadding * 2);
   ctx.clip();
+  if (controls.backdrop.value !== 'none') {
+    const padX = fontSize * 0.42;
+    const padY = fontSize * 0.3;
+    const boxWidth = Math.min(canvas.width - edgePadding * 2, maxWidth + padX * 2);
+    const boxX = controls.align.value === 'center' ? x - boxWidth / 2 : controls.align.value === 'right' ? x - boxWidth : x;
+    const boxY = y - lineHeight / 2 - padY;
+    ctx.save();
+    ctx.globalAlpha = Number(controls.backdropOpacity.value) / 100;
+    ctx.fillStyle = controls.backdrop.value === 'solid' ? '#05060a' : controls.backdrop.value === 'glass' ? '#07151b' : '#080910';
+    ctx.shadowColor = controls.backdrop.value === 'soft' ? 'rgba(0,0,0,.5)' : 'transparent';
+    ctx.shadowBlur = controls.backdrop.value === 'soft' ? fontSize * 0.8 : 0;
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxWidth, textHeight + padY * 2, controls.backdrop.value === 'glass' ? fontSize * 0.32 : fontSize * 0.18);
+    ctx.fill();
+    ctx.restore();
+  }
   if (controls.shadow.checked) {
     ctx.shadowColor = 'rgba(0,0,0,.65)';
     ctx.shadowBlur = fontSize * 0.22;
@@ -809,6 +894,7 @@ function drawFrame(progress) {
   if (!state.loaded) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   fitVideo();
+  drawAtmosphere();
   drawText(progress);
 }
 
@@ -831,6 +917,7 @@ function startPreview() {
   state.startedAt = performance.now();
   video.currentTime = 0;
   video.play().catch(() => {});
+  state.ambientAudio?.play().catch(() => {});
   $('playButton').textContent = '■ Ferma';
   setMessage('Anteprima in corso…', 'good');
   loop();
@@ -839,6 +926,10 @@ function startPreview() {
 function stopPreview() {
   state.playing = false;
   video.pause();
+  if (state.ambientAudio) {
+    state.ambientAudio.pause();
+    state.ambientAudio.currentTime = 0;
+  }
   $('playButton').textContent = '▶ Anteprima';
   if (state.loaded) drawFrame(0.55);
 }
@@ -853,15 +944,10 @@ async function exportVideo() {
   setMessage('Sto creando il video nel browser. Non chiudere questa scheda.');
   try {
     const finalDuration = getFinalDuration();
-    // Registriamo già alla risoluzione social verticale, invece di creare
-    // prima un WebM 1080×1920 e ridurlo solo dentro FFmpeg.
-    if (canvas.height >= canvas.width) {
-      canvas.width = 720;
-      canvas.height = 1280;
-    } else {
-      canvas.width = 1280;
-      canvas.height = 720;
-    }
+    const exportSizes = { vertical: [720, 1280], square: [1080, 1080], landscape: [1280, 720] };
+    const [exportWidth, exportHeight] = exportSizes[controls.exportFormat.value] || exportSizes.vertical;
+    canvas.width = exportWidth;
+    canvas.height = exportHeight;
     exportCanvasResized = true;
     drawFrame(0.55);
     let audioStream;
@@ -873,7 +959,16 @@ async function exportVideo() {
         state.audioSource.connect(state.audioDestination);
         state.audioSource.connect(state.audioContext.destination);
       }
+      if (state.ambientAudio && !state.ambientSource) {
+        state.ambientSource = state.audioContext.createMediaElementSource(state.ambientAudio);
+        state.ambientSource.connect(state.audioDestination);
+        state.ambientSource.connect(state.audioContext.destination);
+      }
       await state.audioContext.resume();
+      if (state.ambientAudio) {
+        state.ambientAudio.currentTime = 0;
+        await state.ambientAudio.play().catch(() => {});
+      }
       audioStream = state.audioDestination.stream;
     } catch (error) {
       audioStream = null;
@@ -916,6 +1011,10 @@ async function exportVideo() {
     };
     const done = new Promise((resolve) => { recorder.onstop = resolve; });
     video.currentTime = 0;
+    if (state.ambientAudio) {
+      state.ambientAudio.currentTime = 0;
+      state.ambientAudio.play().catch(() => {});
+    }
     await video.play().catch((playError) => {
       console.warn('Riproduzione automatica non disponibile durante l’esportazione', playError);
     });
@@ -928,6 +1027,7 @@ async function exportVideo() {
       drawFrame(textProgress);
       if (elapsed >= finalDuration) {
         video.pause();
+        state.ambientAudio?.pause();
         recorder.stop();
       } else {
         requestAnimationFrame(tick);
@@ -959,6 +1059,7 @@ async function exportVideo() {
     console.error(error);
     setMessage('Esportazione non riuscita in questo browser. Prova Chrome o Edge.', 'error');
   } finally {
+    state.ambientAudio?.pause();
     if (exportCanvasResized) {
       canvas.width = originalCanvasSize.width;
       canvas.height = originalCanvasSize.height;
