@@ -316,6 +316,8 @@ input[type='range'] { height: 5px; }
 .screen-duration { display: flex; min-width: 76px; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
 .screen-duration select { width: 62px; height: 36px; padding: 0 5px; font-size: 12px; }
 .screen-help { display: block; margin-top: 8px; line-height: 1.35; }
+.creative-dock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.creative-dock .audio-box, .creative-dock .export-box { margin-top: 0; }
 .screen-timeline { display: flex; gap: 5px; margin-top: 10px; overflow-x: auto; padding-bottom: 2px; }
 .timeline-segment { display: grid; min-width: 76px; gap: 3px; padding: 7px 8px; border: 1px solid #40384f; border-radius: 8px; background: #111019; color: var(--text); text-align: left; cursor: pointer; }
 .timeline-segment:hover { border-color: var(--violet); background: #29223d; }
@@ -408,6 +410,7 @@ input[type='range'] { height: 5px; }
   .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .signature-heading { align-items: flex-start; flex-direction: column; gap: 2px; }
   .advanced-heading { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .creative-dock { grid-template-columns: minmax(0, 1fr); }
   .screen-actions { align-items: stretch; flex-direction: column; }
   .screen-duration { justify-content: space-between; }
   .screen-duration select { width: 100%; }
