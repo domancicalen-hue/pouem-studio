@@ -12,7 +12,7 @@
 }
 
 * { box-sizing: border-box; }
-html { width: 100%; min-width: 0; -webkit-text-size-adjust: 100%; }
+html { width: 100%; min-width: 0; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   width: 100%;
   min-width: 0;
@@ -23,6 +23,10 @@ body {
   color: var(--text);
   font-family: 'DM Sans', system-ui, sans-serif;
 }
+body::-webkit-scrollbar { width: 11px; }
+body::-webkit-scrollbar-track { background: #0b1016; }
+body::-webkit-scrollbar-thumb { border: 3px solid #0b1016; border-radius: 999px; background: #465865; }
+body::-webkit-scrollbar-thumb:hover { background: var(--violet); }
 button, input, textarea, select { font: inherit; }
 #sourceVideo { display: none !important; }
 .visually-hidden {
@@ -87,6 +91,7 @@ button, input, textarea, select { font: inherit; }
 .subtitle { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
 .top-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
 .status-pill {
+  white-space: nowrap;
   padding: 9px 13px;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -128,7 +133,7 @@ button, input, textarea, select { font: inherit; }
   box-shadow: 0 22px 60px #07060b55;
 }
 .preview-panel { align-self: start; padding: 20px; }
-.controls-panel { align-self: start; max-height: calc(100vh - 32px); padding: 24px; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #5a4a77 #111019; }
+.controls-panel { align-self: start; padding: 24px; overflow: visible; }
 .panel-heading {
   display: flex;
   min-width: 0;
@@ -388,7 +393,7 @@ input[type='range'] { height: 5px; }
   .brand-logo { width: 205px; height: 92px; }
   .subtitle { margin-top: 7px; font-size: 13px; line-height: 1.3; }
   .preview-panel { padding: 10px; }
-  .controls-panel { max-height: none; padding: 13px; overflow: visible; }
+  .controls-panel { padding: 13px; overflow: visible; }
   .panel-heading { gap: 8px; margin-bottom: 9px; }
   .panel-heading.compact { margin-bottom: 14px; }
   .panel-heading h2 { font-size: 18px; }
