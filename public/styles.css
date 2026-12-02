@@ -323,6 +323,7 @@ input[type='range'] { height: 5px; }
 .screen-help { display: block; margin-top: 8px; line-height: 1.35; }
 .creative-dock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .creative-dock .audio-box, .creative-dock .export-box { margin-top: 0; }
+.creative-dock .voice-box { margin-top: 0; }
 .screen-timeline { display: flex; gap: 5px; margin-top: 10px; overflow-x: auto; padding-bottom: 2px; }
 .timeline-segment { display: grid; min-width: 76px; gap: 3px; padding: 7px 8px; border: 1px solid #40384f; border-radius: 8px; background: #111019; color: var(--text); text-align: left; cursor: pointer; }
 .timeline-segment:hover { border-color: var(--violet); background: #29223d; }
@@ -377,6 +378,18 @@ input[type='range'] { height: 5px; }
 .audio-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
 .audio-links a { color: var(--violet); font-size: 10px; text-decoration: none; }
 .audio-links a:hover { text-decoration: underline; }
+.voice-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.voice-links a { color: var(--violet); font-size: 10px; text-decoration: none; }
+.voice-links a:hover { text-decoration: underline; }
+.help-guide { position: relative; margin-top: 9px; }
+.help-guide summary { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid #5d7180; border-radius: 50%; background: #192a31; color: var(--cream); font-size: 12px; font-weight: 700; cursor: pointer; list-style: none; }
+.help-guide summary::-webkit-details-marker { display: none; }
+.help-guide summary:hover { border-color: var(--violet); color: var(--violet); }
+.help-guide > div { margin-top: 8px; padding: 9px 10px; border: 1px solid #334d57; border-radius: 9px; background: #101a20; color: #c9d2d6; font-size: 10px; line-height: 1.4; }
+.help-guide strong { color: var(--cream); font-size: 11px; }
+.help-guide ol { margin: 6px 0; padding-left: 17px; }
+.help-guide li { margin: 2px 0; }
+.help-guide small { display: block; color: var(--muted); font-size: 9px; line-height: 1.35; }
 .export-box select { height: 36px; font-size: 11px; }
 .check { display: inline-flex; align-items: center; gap: 8px; margin: 11px 13px 0 0; color: #d8d1e1; font-size: 12px; }
 .check input { accent-color: var(--violet); }

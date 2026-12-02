@@ -6,19 +6,20 @@
     <meta name="theme-color" content="#07191b" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/brand/pouem-logos/app/pouem-pwa-plastic-teal-512.png" />
-    <link rel="apple-touch-icon" href="/brand/pouem-logos/app/pouem-pwa-plastic-teal-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="512x512" href="./brand/pouem-logos/app/pouem-pwa-plastic-teal-512.png" />
+    <link rel="apple-touch-icon" href="./brand/pouem-logos/app/pouem-pwa-plastic-teal-192.png" />
     <title>Pou’em Studio — Words in motion.</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Allura&family=Anton&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@500;600;700&family=EB+Garamond:wght@500;600;700&family=Great+Vibes&family=Libre+Baskerville:wght@400;700&family=Lora:wght@500;600;700&family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@500;600;700&family=Raleway:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/styles.css?v=20261202-08" />
+    <link rel="stylesheet" href="./styles.css?v=20261202-09" />
+    <script type="module" crossorigin src="./assets/index-B5Qt9EMX.js"></script>
   </head>
   <body>
     <main class="app-shell">
       <header class="topbar">
-        <div class="brand-block"><img class="brand-logo" src="/brand/pouem-logos/app/pouem-studio-ui-transparent-v2.png" alt="Pou’em Studio — Words in motion" /></div>
+        <div class="brand-block"><img class="brand-logo" src="./brand/pouem-logos/app/pouem-studio-ui-transparent-v2.png" alt="Pou’em Studio — Words in motion" /></div>
         <div class="top-actions"><button id="installButton" class="install-button" hidden>＋ Installa</button><div class="status-pill" title="I video vengono elaborati direttamente nel browser"><span class="status-dot"></span> Elaborazione locale</div></div>
       </header>
 
@@ -76,6 +77,12 @@
               <label class="upload-button secondary audio-upload">＋ Importa audio<input id="audioInput" type="file" accept="audio/*" /></label>
               <div id="audioName" class="audio-name">Nessun suono aggiunto</div>
               <div class="audio-links"><a href="https://pixabay.com/sound-effects/" target="_blank" rel="noreferrer">Pixabay</a><a href="https://mixkit.co/free-sound-effects/" target="_blank" rel="noreferrer">Mixkit</a><a href="https://freesound.org/" target="_blank" rel="noreferrer">Freesound</a><a href="https://www.zapsplat.com/" target="_blank" rel="noreferrer">ZapSplat</a></div>
+              <details class="help-guide"><summary aria-label="Come usare i suoni">?</summary><div><strong>Come usare i suoni</strong><ol><li>Apri una libreria e cerca, per esempio, “rain”, “wind” o “piano”.</li><li>Scarica il file audio sul dispositivo.</li><li>Torna qui e premi “Importa audio”.</li><li>Controlla sempre la licenza del singolo suono prima di pubblicare.</li></ol><small>Pixabay e Mixkit sono semplici per iniziare. Freesound e ZapSplat possono richiedere attribuzione.</small></div></details>
+            </div>
+            <div class="audio-box voice-box">
+              <div class="advanced-heading"><span class="field-label">Voci e lettura</span><small>Guida rapida</small></div>
+              <div class="voice-links"><a href="https://elevenlabs.io/" target="_blank" rel="noreferrer">ElevenLabs</a><a href="https://ttsmaker.com/" target="_blank" rel="noreferrer">TTSMaker</a><a href="https://speechma.com/" target="_blank" rel="noreferrer">Speechma</a></div>
+              <details class="help-guide"><summary aria-label="Come usare le voci">?</summary><div><strong>Come usare una voce</strong><ol><li>Scrivi il testo nel servizio scelto e genera la voce.</li><li>Scarica il file audio.</li><li>Importalo qui con “Importa audio”.</li><li>Prima di pubblicare, verifica i diritti d’uso della voce e del servizio.</li></ol><small>ElevenLabs è un’opzione premium. Gli altri servizi possono avere limiti, pubblicità o condizioni diverse.</small></div></details>
             </div>
             <div class="export-box"><div class="advanced-heading"><span class="field-label">Formato export</span><small>Preset social</small></div><select id="exportFormatSelect"><option value="vertical">Verticale 9:16 · TikTok / Reels / Shorts</option><option value="square">Quadrato 1:1 · Feed</option><option value="landscape">Orizzontale 16:9 · YouTube</option></select></div>
           </div>
@@ -151,6 +158,6 @@ But because staying hurt more.</textarea>
       </section>
     </main>
     <video id="sourceVideo" playsinline crossorigin="anonymous"></video>
-    <script type="module" src="/app.js?v=20261202-08"></script>
+    <script type="module" src="./app.js?v=20261202-09"></script>
   </body>
 </html>
