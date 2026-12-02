@@ -435,6 +435,11 @@ controls.screenDuration.addEventListener('change', () => {
   saveSettings();
   if (!state.playing) drawFrame(0.55);
 });
+controls.duration.addEventListener('change', () => {
+  updateLabels();
+  saveSettings();
+  if (!state.playing) drawFrame(0.55);
+});
 
 xQuickInput.addEventListener('input', () => {
   controls.x.value = xQuickInput.value;
