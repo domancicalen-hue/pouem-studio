@@ -420,9 +420,9 @@ function updateLabels() {
   outputs.size.textContent = `${controls.size.value}%`;
   outputs.width.textContent = `${controls.width.value}%`;
   outputs.speed.textContent = `${controls.speed.value}×`;
-  outputs.x.textContent = `${controls.x.value}%`;
-  outputs.y.textContent = `${controls.y.value}%`;
-  outputs.line.textContent = controls.line.value;
+  if (outputs.x) outputs.x.textContent = `${controls.x.value}%`;
+  if (outputs.y) outputs.y.textContent = `${controls.y.value}%`;
+  if (outputs.line) outputs.line.textContent = controls.line.value;
   controls.duration.max = controls.longDuration.checked ? '60' : '30';
   if (!controls.longDuration.checked && Number(controls.duration.value) > 30) {
     controls.duration.value = '30';
@@ -468,26 +468,52 @@ function keepSourceVideoRunning(elapsed, finalDuration) {
 }
 
 Object.values(controls).forEach((el) => {
-  el.addEventListener('input', () => {
+  const refreshFromControl = () => {
     if (el === controls.text) normalizeTextField();
     updateLabels();
     saveSettings();
     if (el !== controls.text) syncPresetButtons('');
     if (!state.playing) drawFrame(0.55);
-  });
+  };
+  el.addEventListener('input', refreshFromControl);
+  el.addEventListener('change', refreshFromControl);
 });
 
 $('screenBreakButton').addEventListener('click', insertScreenBreak);
 controls.audio.addEventListener('change', () => {
   const file = controls.audio.files?.[0];
   if (!file) return;
+  if (state.ambientSource) {
+    try { state.ambientSource.disconnect(); } catch {}
+    state.ambientSource = null;
+  }
   if (state.ambientObjectUrl) URL.revokeObjectURL(state.ambientObjectUrl);
   state.ambientObjectUrl = URL.createObjectURL(file);
   state.ambientAudio = new Audio(state.ambientObjectUrl);
   state.ambientAudio.loop = true;
   state.ambientAudio.volume = 0.35;
   $('audioName').textContent = `${file.name} · volume 35%`;
+  $('removeAudioButton').hidden = false;
   if (state.playing) state.ambientAudio.play().catch(() => {});
+});
+
+$('removeAudioButton').addEventListener('click', () => {
+  if (state.ambientSource) {
+    try { state.ambientSource.disconnect(); } catch {}
+    state.ambientSource = null;
+  }
+  if (state.ambientAudio) {
+    state.ambientAudio.pause();
+    state.ambientAudio.currentTime = 0;
+    state.ambientAudio.src = '';
+  }
+  if (state.ambientObjectUrl) URL.revokeObjectURL(state.ambientObjectUrl);
+  state.ambientAudio = null;
+  state.ambientObjectUrl = null;
+  controls.audio.value = '';
+  $('audioName').textContent = 'Nessun suono aggiunto';
+  $('removeAudioButton').hidden = true;
+  setMessage('Audio rimosso. Il video continuerà senza suono aggiunto.', 'good');
 });
 controls.screenDuration.addEventListener('change', () => {
   updateLabels();

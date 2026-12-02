@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Allura&family=Anton&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@500;600;700&family=EB+Garamond:wght@500;600;700&family=Great+Vibes&family=Libre+Baskerville:wght@400;700&family=Lora:wght@500;600;700&family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@500;600;700&family=Raleway:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=20261202-09" />
+    <link rel="stylesheet" href="./styles.css?v=20261202-10" />
     <script type="module" crossorigin src="./assets/index-B5Qt9EMX.js"></script>
   </head>
   <body>
@@ -74,7 +74,7 @@
             </div>
             <div class="audio-box">
               <div class="advanced-heading"><span class="field-label">Suoni e atmosfere</span><small>Uso locale nel browser</small></div>
-              <label class="upload-button secondary audio-upload">＋ Importa audio<input id="audioInput" type="file" accept="audio/*" /></label>
+              <div class="audio-actions"><label class="upload-button secondary audio-upload">＋ Importa audio<input id="audioInput" type="file" accept="audio/*" /></label><button id="removeAudioButton" type="button" class="button remove-audio" hidden>× Rimuovi</button></div>
               <div id="audioName" class="audio-name">Nessun suono aggiunto</div>
               <div class="audio-links"><a href="https://pixabay.com/sound-effects/" target="_blank" rel="noreferrer">Pixabay</a><a href="https://mixkit.co/free-sound-effects/" target="_blank" rel="noreferrer">Mixkit</a><a href="https://freesound.org/" target="_blank" rel="noreferrer">Freesound</a><a href="https://www.zapsplat.com/" target="_blank" rel="noreferrer">ZapSplat</a></div>
               <details class="help-guide"><summary aria-label="Come usare i suoni">?</summary><div><strong>Come usare i suoni</strong><ol><li>Apri una libreria e cerca, per esempio, “rain”, “wind” o “piano”.</li><li>Scarica il file audio sul dispositivo.</li><li>Torna qui e premi “Importa audio”.</li><li>Controlla sempre la licenza del singolo suono prima di pubblicare.</li></ol><small>Pixabay e Mixkit sono semplici per iniziare. Freesound e ZapSplat possono richiedere attribuzione.</small></div></details>
@@ -138,7 +138,8 @@ But because staying hurt more.</textarea>
           <label class="long-duration-toggle"><input id="longDurationInput" type="checkbox" /> <span><strong>Durata lunga</strong><small>Estendi la durata del testo fino a 60 secondi</small></span></label>
           <div class="signature-box">
             <div class="signature-heading"><span class="field-label">Firma</span><small>Sotto il testo</small></div>
-            <input id="signatureInput" class="signature-input" type="text" maxlength="48" placeholder="— Alen" value="" />
+            <input id="signatureInput" class="signature-input" type="text" maxlength="48" placeholder="Scrivi la firma, es. — Alen" value="" />
+            <small class="signature-help">La firma compare dopo la scrittura e resta fino alla fine.</small>
             <div class="control-grid two signature-controls">
               <div><label class="field-label" for="signatureFontSelect">Font firma</label><select id="signatureFontSelect"><option value="Dancing Script">Dancing Script</option><option value="Great Vibes">Great Vibes</option><option value="Caveat">Caveat</option><option value="Allura">Allura</option><option value="Pacifico">Pacifico</option></select></div>
               <div><label class="field-label">Grandezza firma <output id="signatureSizeValue">4%</output></label><input id="signatureSizeInput" type="range" min="2" max="9" step="0.5" value="4" /></div>
@@ -158,6 +159,6 @@ But because staying hurt more.</textarea>
       </section>
     </main>
     <video id="sourceVideo" playsinline crossorigin="anonymous"></video>
-    <script type="module" src="./app.js?v=20261202-09"></script>
+    <script type="module" src="./app.js?v=20261202-10"></script>
   </body>
 </html>
