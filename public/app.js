@@ -704,7 +704,21 @@ function drawText(progress) {
   let lineHeight = fontSize * Number(controls.line.value);
   const signatureText = normalizeText(controls.signature.value).trim();
   const signatureGap = canvas.height * Number(controls.signatureGap.value) / 100;
-  const signatureFontSize = Math.max(20, canvas.width * Number(controls.signatureSize.value) / 100);
+  let signatureFontSize = Math.max(20, canvas.width * Number(controls.signatureSize.value) / 100);
+  const signatureMaxWidth = align === 'center'
+    ? canvas.width - edgePadding * 2
+    : align === 'right'
+      ? Math.max(40, x - edgePadding)
+      : Math.max(40, canvas.width - x - edgePadding);
+  if (signatureText) {
+    ctx.save();
+    ctx.font = `500 ${signatureFontSize}px "${controls.signatureFont.value}", cursive`;
+    const measuredSignatureWidth = ctx.measureText(signatureText).width;
+    if (measuredSignatureWidth > signatureMaxWidth) {
+      signatureFontSize = Math.max(10, signatureFontSize * (signatureMaxWidth / measuredSignatureWidth));
+    }
+    ctx.restore();
+  }
   const signatureHeight = signatureText && isLastPage ? signatureFontSize * 1.15 + signatureGap : 0;
   while (fontSize > 16 && lines.length * lineHeight + signatureHeight > maxHeight) {
     fontSize = Math.max(16, fontSize * 0.92);
