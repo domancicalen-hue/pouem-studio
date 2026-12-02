@@ -6,7 +6,7 @@ const state = {
   loaded: false,
   playing: false,
   startedAt: 0,
-  duration: 12,
+  duration: 10,
   sourceDuration: 0,
   objectUrl: null,
   audioContext: null,
