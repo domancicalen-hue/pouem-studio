@@ -427,9 +427,10 @@ function updateLabels() {
   if (!controls.longDuration.checked && Number(controls.duration.value) > 30) {
     controls.duration.value = '30';
   }
-  outputs.duration.textContent = screenCount > 1
-    ? `${screenCount * (Number(controls.screenDuration.value) || 4)}s`
-    : `${controls.duration.value}s`;
+  const selectedDuration = screenCount > 1
+    ? screenCount * (Number(controls.screenDuration.value) || 4)
+    : Number(controls.duration.value) || 2;
+  outputs.duration.textContent = `${selectedDuration}s`;
   outputs.color.textContent = controls.color.value;
   outputs.signatureSize.textContent = `${controls.signatureSize.value}%`;
   outputs.signatureSpeed.textContent = `${controls.signatureSpeed.value}×`;
@@ -662,13 +663,20 @@ function drawText(progress) {
   const allText = normalizeText(controls.text.value);
   const pages = splitTextPages(allText);
   const pageDuration = Math.max(0.1, Number(controls.screenDuration.value) || 4);
-  const pageIndex = Math.min(pages.length - 1, Math.floor(progress * pages.length));
-  const pageProgress = pages.length > 1 ? Math.min(1, progress * pages.length - pageIndex) : progress;
+  const safeProgress = Math.max(0, Math.min(1, Number(progress) || 0));
+  const pageIndex = Math.min(pages.length - 1, Math.floor(safeProgress * pages.length));
+  const pageProgress = pages.length > 1
+    ? safeProgress >= 1
+      ? 1
+      : Math.min(1, safeProgress * pages.length - pageIndex)
+    : safeProgress;
   const text = pages[pageIndex];
   const isLastPage = pageIndex === pages.length - 1;
   const transition = pages.length > 1 ? Math.min(0.2, 0.45 / pageDuration) : 0;
   const pageAlpha = pages.length > 1
-    ? Math.min(1, pageProgress / Math.max(0.01, transition), (1 - pageProgress) / Math.max(0.01, transition))
+    ? safeProgress >= 1
+      ? 1
+      : Math.min(1, pageProgress / Math.max(0.01, transition), (1 - pageProgress) / Math.max(0.01, transition))
     : 1;
   progress = pageProgress;
   const requestedFontSize = Math.max(24, canvas.width * Number(controls.size.value) / 100);
