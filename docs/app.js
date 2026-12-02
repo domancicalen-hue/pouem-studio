@@ -288,9 +288,18 @@ function syncFontPicker() {
 
 function updateFontPreview() {
   const preview = $('fontPreview');
-  preview.style.fontFamily = `"${controls.font.value}", sans-serif`;
+  const fontName = controls.font.value;
+  const family = `"${fontName}", sans-serif`;
+  preview.dataset.font = fontName;
+  preview.style.setProperty('font-family', family, 'important');
+  preview.style.fontWeight = '600';
   preview.textContent = normalizeText(controls.text.value).split('\n')[0] || 'Some people leave quietly.';
   syncFontPicker();
+  if (document.fonts?.load) {
+    document.fonts.load(`600 16px "${fontName}"`).then(() => {
+      if (preview.dataset.font === fontName) preview.style.setProperty('font-family', family, 'important');
+    }).catch(() => {});
+  }
 }
 
 function syncPresetButtons(activePreset = '') {
