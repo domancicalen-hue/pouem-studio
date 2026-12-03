@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('previewCanvas');
 const ctx = canvas.getContext('2d');
 const video = $('sourceVideo');
+video.loop = true;
+video.preload = 'auto';
 const state = {
   loaded: false,
   playing: false,
@@ -462,10 +464,9 @@ function getFinalDuration() {
 }
 
 function keepSourceVideoRunning(elapsed, finalDuration) {
-  if (elapsed < finalDuration && video.ended) {
-    video.currentTime = 0;
-    video.play().catch(() => {});
-  }
+  // Il browser gestisce il passaggio tra una ripetizione e l’altra.
+  // Evitiamo currentTime = 0, che può mostrare un fotogramma vuoto/sfarfallante.
+  if (elapsed < finalDuration && video.paused) video.play().catch(() => {});
 }
 
 Object.values(controls).forEach((el) => {
