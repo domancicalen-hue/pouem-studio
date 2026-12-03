@@ -307,6 +307,10 @@ textarea:focus, select:focus { border-color: var(--violet); }
 .sliders input { width: 100%; accent-color: var(--violet); }
 input[type='range'] { height: 5px; }
 .speed-control { padding: 9px 10px 8px; border: 1px solid #66588e; border-radius: 11px; background: #211b32; }
+.timing-box { margin: -2px 0 16px; padding: 11px 12px 10px; border: 1px solid #66588e; border-radius: 11px; background: linear-gradient(135deg, #211b32, #171321); }
+.timing-box .field-label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: var(--cream); }
+.timing-box input[type='range'] { width: 100%; accent-color: var(--pink); }
+.timing-box small { display: block; margin-top: 6px; color: var(--muted); font-size: 10px; line-height: 1.35; }
 .page-toggle { display: flex; align-items: flex-start; gap: 10px; margin: -4px 0 15px; padding: 10px 11px; border: 1px solid #3d3550; border-radius: 10px; background: #171321; color: #d8d1e1; cursor: pointer; }
 .page-toggle input { flex: 0 0 auto; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--violet); }
 .page-toggle span { display: grid; gap: 3px; }

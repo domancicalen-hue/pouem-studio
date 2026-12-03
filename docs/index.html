@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Allura&family=Anton&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=Dancing+Script:wght@500;600;700&family=EB+Garamond:wght@500;600;700&family=Great+Vibes&family=Libre+Baskerville:wght@400;700&family=Lora:wght@500;600;700&family=Montserrat:wght@500;600;700;800&family=Oswald:wght@500;600;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@500;600;700&family=Raleway:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=20261202-13" />
+    <link rel="stylesheet" href="./styles.css?v=20261203-01" />
     <script type="module" crossorigin src="./assets/index-B5Qt9EMX.js"></script>
   </head>
   <body>
@@ -129,6 +129,11 @@ But because staying hurt more.</textarea>
             <div class="speed-control"><label class="field-label">Velocità macchina da scrivere <output id="speedValue">1×</output></label><input id="speedInput" type="range" min="0.25" max="3" step="0.25" value="1" /></div>
             <div><label class="field-label">Durata testo <output id="durationValue">10s</output></label><input id="durationInput" type="range" min="2" max="30" value="10" /></div>
           </div>
+          <div class="timing-box">
+            <label class="field-label" for="startDelayInput">Inizio testo <output id="startDelayValue">0s</output></label>
+            <input id="startDelayInput" type="range" min="0" max="5" step="0.5" value="0" />
+            <small>Lascia respirare il video prima che appaia la poesia.</small>
+          </div>
           <input id="xInput" type="range" min="8" max="92" value="50" hidden />
           <input id="yInput" type="range" min="10" max="90" value="72" hidden />
           <div class="control-grid two sliders">
@@ -159,6 +164,6 @@ But because staying hurt more.</textarea>
       </section>
     </main>
     <video id="sourceVideo" playsinline crossorigin="anonymous"></video>
-    <script type="module" src="./app.js?v=20261202-13"></script>
+    <script type="module" src="./app.js?v=20261203-01"></script>
   </body>
 </html>

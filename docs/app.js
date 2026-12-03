@@ -30,6 +30,7 @@ const controls = {
   y: $('yInput'),
   line: $('lineInput'),
   duration: $('durationInput'),
+  startDelay: $('startDelayInput'),
   longDuration: $('longDurationInput'),
   style: $('styleSelect'),
   color: $('colorInput'),
@@ -58,6 +59,7 @@ const outputs = {
   y: $('yValue'),
   line: $('lineValue'),
   duration: $('durationValue'),
+  startDelay: $('startDelayValue'),
   color: $('colorHex'),
   signatureSize: $('signatureSizeValue'),
   signatureSpeed: $('signatureSpeedValue'),
@@ -223,7 +225,7 @@ async function exportNativeMp4(finalDuration, audioStream) {
     // può lasciare l’export in attesa durante la fase di finalizzazione.
     const frameStartedAt = performance.now();
     keepSourceVideoRunning(elapsed, finalDuration);
-    drawFrame(Math.min(1, elapsed / state.duration));
+    drawFrame(getTextProgress(elapsed));
     await videoSource.add(elapsed, 1 / fps, { keyFrame: index === 0 || index % (fps * 2) === 0 });
     if (index % fps === 0) {
       setMessage(`Creazione MP4 nativa… ${Math.round((elapsed / finalDuration) * 100)}%`);
@@ -433,6 +435,7 @@ function updateLabels() {
     ? screenCount * (Number(controls.screenDuration.value) || 4)
     : Number(controls.duration.value) || 2;
   outputs.duration.textContent = `${selectedDuration}s`;
+  outputs.startDelay.textContent = `${controls.startDelay.value}s`;
   outputs.color.textContent = controls.color.value;
   outputs.signatureSize.textContent = `${controls.signatureSize.value}%`;
   outputs.signatureSpeed.textContent = `${controls.signatureSpeed.value}×`;
@@ -460,7 +463,18 @@ function updateLabels() {
 // frame del canvas, producendo il blocco segnalato dall’utente.
 function getFinalDuration() {
   const sourceDuration = Number(video.duration) || state.sourceDuration;
-  return sourceDuration > 0 ? Math.max(state.duration, sourceDuration) : state.duration;
+  const textEnd = getStartDelay() + state.duration;
+  return sourceDuration > 0 ? Math.max(textEnd, sourceDuration) : textEnd;
+}
+
+function getStartDelay() {
+  return Math.max(0, Number(controls.startDelay.value) || 0);
+}
+
+function getTextProgress(elapsed) {
+  const startDelay = getStartDelay();
+  if (elapsed < startDelay) return null;
+  return Math.min(1, Math.max(0, (elapsed - startDelay) / Math.max(0.1, state.duration)));
 }
 
 function keepSourceVideoRunning(elapsed, finalDuration) {
@@ -944,7 +958,7 @@ function drawFrame(progress) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   fitVideo();
   drawAtmosphere();
-  drawText(progress);
+  if (progress !== null) drawText(progress);
 }
 
 function loop() {
@@ -952,8 +966,7 @@ function loop() {
   const elapsed = (performance.now() - state.startedAt) / 1000;
   const finalDuration = getFinalDuration();
   keepSourceVideoRunning(elapsed, finalDuration);
-  const textProgress = Math.min(1, elapsed / state.duration);
-  drawFrame(textProgress);
+  drawFrame(getTextProgress(elapsed));
   if (elapsed >= finalDuration) {
     stopPreview();
     return;
