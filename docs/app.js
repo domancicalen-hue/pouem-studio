@@ -96,6 +96,7 @@ let deferredInstallPrompt = null;
 let ffmpegInstance = null;
 let ffmpegLoadPromise = null;
 const MP4_TIMEOUT_MS = 120000;
+let lastTextSelection = { start: 0, end: 0 };
 
 function withTimeout(promise, milliseconds, message) {
   let timeoutId;
@@ -409,16 +410,23 @@ function renderScreenTimeline() {
 
 function insertScreenBreak() {
   const field = controls.text;
-  const start = field.selectionStart ?? field.value.length;
-  const end = field.selectionEnd ?? start;
+  const fieldIsActive = document.activeElement === field;
+  const start = fieldIsActive
+    ? (field.selectionStart ?? lastTextSelection.start ?? field.value.length)
+    : Math.min(lastTextSelection.start ?? field.value.length, field.value.length);
+  const end = fieldIsActive
+    ? (field.selectionEnd ?? start)
+    : Math.min(lastTextSelection.end ?? start, field.value.length);
   const before = field.value.slice(0, start).replace(/\s*$/, '');
   const after = field.value.slice(end).replace(/^\s*/, '');
   field.value = `${before}\n\n⟦ SCHERMATA ⟧\n\n${after}`;
   const cursor = before.length + '\n\n⟦ SCHERMATA ⟧\n\n'.length;
+  lastTextSelection = { start: cursor, end: cursor };
   field.focus();
   field.setSelectionRange(cursor, cursor);
   saveSettings();
   updateLabels();
+  setMessage('Nuova schermata inserita nel punto selezionato.', 'good');
   if (state.loaded && !state.playing) drawFrame(0.55);
 }
 
@@ -503,6 +511,15 @@ Object.values(controls).forEach((el) => {
   };
   el.addEventListener('input', refreshFromControl);
   el.addEventListener('change', refreshFromControl);
+});
+
+['focus', 'click', 'keyup', 'select', 'input'].forEach((eventName) => {
+  controls.text.addEventListener(eventName, () => {
+    lastTextSelection = {
+      start: controls.text.selectionStart ?? controls.text.value.length,
+      end: controls.text.selectionEnd ?? controls.text.selectionStart ?? controls.text.value.length,
+    };
+  });
 });
 
 // Aggiornamento diretto per gli slider temporali: su alcuni touchscreen
