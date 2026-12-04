@@ -12,6 +12,7 @@ const state = {
   duration: 10,
   sourceDuration: 0,
   mediaType: 'video',
+  mediaReady: false,
   imageObjectUrl: null,
   objectUrl: null,
   audioContext: null,
@@ -624,8 +625,13 @@ document.querySelectorAll('.preset-button').forEach((button) => {
 });
 
 function activateMedia(type, width, height, label) {
+  if (type === 'image' && (!image.complete || !image.naturalWidth)) {
+    setMessage('La foto non è ancora pronta per l’anteprima. Riprova a caricarla.', 'error');
+    return;
+  }
   state.loaded = true;
   state.mediaType = type;
+  state.mediaReady = true;
   state.sourceDuration = type === 'video' ? Number(video.duration) || 0 : 0;
   canvas.width = width || 1080;
   canvas.height = height || 1920;
@@ -647,6 +653,9 @@ $('videoInput').addEventListener('change', (event) => {
   state.objectUrl = URL.createObjectURL(file);
   state.imageObjectUrl = null;
   state.mediaType = 'video';
+  state.mediaReady = false;
+  image.onload = null;
+  image.onerror = null;
   video.src = state.objectUrl;
   video.load();
   video.onloadedmetadata = () => activateMedia('video', video.videoWidth, video.videoHeight, file.name);
@@ -660,10 +669,16 @@ $('imageInput').addEventListener('change', (event) => {
   state.objectUrl = null;
   state.imageObjectUrl = URL.createObjectURL(file);
   state.mediaType = 'image';
+  state.mediaReady = false;
+  video.onloadedmetadata = null;
   video.pause();
   video.removeAttribute('src');
   video.load();
   image.onload = () => activateMedia('image', image.naturalWidth, image.naturalHeight, file.name);
+  image.onerror = () => {
+    state.mediaReady = false;
+    setMessage('Impossibile leggere questa foto. Prova JPG, PNG o WebP.', 'error');
+  };
   image.src = state.imageObjectUrl;
 });
 
@@ -676,6 +691,7 @@ $('exportButton').addEventListener('click', exportVideo);
 
 function fitVideo(motionProgress = 0) {
   const source = state.mediaType === 'image' ? image : video;
+  if (state.mediaType === 'image' && (!state.mediaReady || !image.complete || !image.naturalWidth)) return;
   const vw = source.videoWidth || source.naturalWidth || canvas.width;
   const vh = source.videoHeight || source.naturalHeight || canvas.height;
   const baseScale = Math.max(canvas.width / vw, canvas.height / vh);
