@@ -431,9 +431,10 @@ function updateLabels() {
   if (!controls.longDuration.checked && Number(controls.duration.value) > 30) {
     controls.duration.value = '30';
   }
-  const selectedDuration = screenCount > 1
-    ? screenCount * (Number(controls.screenDuration.value) || 4)
-    : Number(controls.duration.value) || 2;
+  // La durata del cursore è sempre la durata totale del testo.
+  // Le schermate vengono distribuite dentro questo intervallo, invece di
+  // sostituirlo con numero-schermate × durata predefinita.
+  const selectedDuration = Number(controls.duration.value) || 2;
   outputs.duration.textContent = `${selectedDuration}s`;
   outputs.startDelay.textContent = `${controls.startDelay.value}s`;
   outputs.color.textContent = controls.color.value;
@@ -451,9 +452,7 @@ function updateLabels() {
     const [x, y] = button.dataset.position.split(',');
     button.classList.toggle('selected', x === controls.x.value && y === controls.y.value);
   });
-  state.duration = screenCount > 1
-    ? screenCount * (Number(controls.screenDuration.value) || 4)
-    : Number(controls.duration.value);
+  state.duration = Number(controls.duration.value) || 2;
   updateFontPreview();
   renderScreenTimeline();
 }
@@ -546,6 +545,10 @@ $('removeAudioButton').addEventListener('click', () => {
   setMessage('Audio rimosso. Il video continuerà senza suono aggiunto.', 'good');
 });
 controls.screenDuration.addEventListener('change', () => {
+  const screenCount = splitTextPages(normalizeText(controls.text.value)).length;
+  const perScreen = Number(controls.screenDuration.value) || 4;
+  const total = Math.max(2, screenCount * perScreen);
+  controls.duration.value = String(Math.min(Number(controls.duration.max) || 30, total));
   updateLabels();
   saveSettings();
   if (!state.playing) drawFrame(0.55);
