@@ -50,6 +50,8 @@ const controls = {
   signatureSize: $('signatureSizeInput'),
   signatureSpeed: $('signatureSpeedInput'),
   signatureGap: $('signatureGapInput'),
+  signatureStyle: $('signatureStyleSelect'),
+  signatureOutline: $('signatureOutlineInput'),
 };
 const outputs = {
   size: $('sizeValue'),
@@ -64,6 +66,7 @@ const outputs = {
   signatureSize: $('signatureSizeValue'),
   signatureSpeed: $('signatureSpeedValue'),
   signatureGap: $('signatureGapValue'),
+  signatureOutline: $('signatureOutlineValue'),
   overlayOpacity: $('overlayOpacityValue'),
   backdropOpacity: $('backdropOpacityValue'),
   overlayColor: $('overlayColorValue'),
@@ -441,6 +444,7 @@ function updateLabels() {
   outputs.signatureSize.textContent = `${controls.signatureSize.value}%`;
   outputs.signatureSpeed.textContent = `${controls.signatureSpeed.value}×`;
   outputs.signatureGap.textContent = `${controls.signatureGap.value}%`;
+  outputs.signatureOutline.textContent = `${Number(controls.signatureOutline.value).toFixed(2)}×`;
   outputs.overlayOpacity.textContent = `${controls.overlayOpacity.value}%`;
   outputs.backdropOpacity.textContent = `${controls.backdropOpacity.value}%`;
   outputs.overlayColor.textContent = controls.overlayColor.value;
@@ -959,12 +963,32 @@ function drawText(progress) {
     ctx.textBaseline = 'top';
     ctx.fillStyle = controls.color.value;
     ctx.globalAlpha = alpha * signatureReveal;
-    ctx.shadowColor = controls.shadow.checked ? 'rgba(0,0,0,.55)' : 'transparent';
-    ctx.shadowBlur = controls.shadow.checked ? signatureFontSize * 0.18 : 0;
+    const signatureStyle = controls.signatureStyle.value;
+    const signatureOutlineWidth = signatureFontSize * Number(controls.signatureOutline.value);
+    ctx.shadowColor = signatureStyle === 'glow'
+      ? controls.color.value
+      : signatureStyle === 'shadow' || controls.shadow.checked
+        ? 'rgba(0,0,0,.55)'
+        : 'transparent';
+    ctx.shadowBlur = signatureStyle === 'glow'
+      ? signatureFontSize * 0.32
+      : signatureStyle === 'shadow' || controls.shadow.checked
+        ? signatureFontSize * 0.18
+        : 0;
     const signatureChars = Math.floor(signatureText.length * signatureReveal);
     const visibleSignature = signatureText.slice(0, signatureChars);
     const signatureY = y + signatureGap;
-    if (visibleSignature) ctx.fillText(visibleSignature, x, signatureY);
+    if (visibleSignature) {
+      if (signatureStyle === 'outline-black' || signatureStyle === 'outline-white') {
+        ctx.save();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = signatureOutlineWidth;
+        ctx.strokeStyle = signatureStyle === 'outline-black' ? '#09070e' : '#fff8ea';
+        ctx.strokeText(visibleSignature, x, signatureY);
+        ctx.restore();
+      }
+      ctx.fillText(visibleSignature, x, signatureY);
+    }
     ctx.restore();
   }
   ctx.restore();
