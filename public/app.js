@@ -458,6 +458,13 @@ function updateLabels() {
   renderScreenTimeline();
 }
 
+function updateTimingLabels() {
+  const duration = Number(controls.duration.value) || 2;
+  const startDelay = Number(controls.startDelay.value) || 0;
+  outputs.duration.textContent = `${duration}s`;
+  outputs.startDelay.textContent = `${startDelay}s`;
+}
+
 // L’esportazione non può durare più del filmato sorgente: altrimenti il
 // video HTML termina, mentre il MediaRecorder continua a registrare l’ultimo
 // frame del canvas, producendo il blocco segnalato dall’utente.
@@ -493,6 +500,13 @@ Object.values(controls).forEach((el) => {
   };
   el.addEventListener('input', refreshFromControl);
   el.addEventListener('change', refreshFromControl);
+});
+
+// Aggiornamento diretto per gli slider temporali: su alcuni touchscreen
+// l'evento generico può arrivare in ritardo durante il trascinamento.
+['input', 'change'].forEach((eventName) => {
+  controls.duration.addEventListener(eventName, updateTimingLabels);
+  controls.startDelay.addEventListener(eventName, updateTimingLabels);
 });
 
 $('screenBreakButton').addEventListener('click', insertScreenBreak);
