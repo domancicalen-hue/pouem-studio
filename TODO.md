@@ -22,7 +22,9 @@
 - [ ] Caricare o recuperare il file completo solo dopo la selezione, mantenendo leggero il pacchetto iniziale dell’app.
 - [ ] Conservare nel catalogo la scheda diritti: origine, autore/produttore, data di creazione, piano Suno eventualmente usato e condizioni d’uso.
 - [ ] Progettare la struttura per futuri preferiti, ricerca, pacchetti tematici e aggiornamento del catalogo senza rendere obbligatorio un account nella prima versione.
-- [ ] Definire livelli di accesso: piccola selezione gratuita, sblocco eventuale tramite pubblicità e libreria completa per utenti premium.
+- [ ] Pubblicare inizialmente i file audio con accesso non protetto e costi minimi, accettando consapevolmente il rischio di copia come investimento promozionale.
+- [ ] Scrivere per ogni brano una licenza Pou’em semplice: uso nei video consentito, niente rivendita o redistribuzione del file autonomo, niente rivendicazione della paternità.
+- [ ] Rimandare account, link temporanei e protezione premium dei file finché non esiste una domanda pagante che giustifichi il costo.
 - [ ] Riservare agli utenti premium l’esportazione senza watermark quando verrà introdotta una filigrana nella versione gratuita.
 - [ ] Verificare prima della pubblicazione ogni brano creato con Suno; escludere i brani creati con piano gratuito se non esiste una licenza commerciale valida.
 

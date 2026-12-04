@@ -24,7 +24,8 @@ Editor privato per creare video verticali di citazioni e poesie con un flusso ra
 - L’utente potrà scegliere tra “Libreria Pou’em” e “Audio dal dispositivo”; l’importazione locale già esistente resterà disponibile e non verrà sostituita.
 - Ogni brano avrà titolo, categoria, durata, anteprima, stato dei diritti e comando “Usa nel video”. Il file completo verrà caricato o recuperato solo quando selezionato, evitando di gonfiare il pacchetto iniziale dell’app.
 - La struttura dovrà permettere in seguito preferiti, ricerca, pacchetti tematici, aggiornamento del catalogo e sincronizzazione remota senza rendere obbligatorio un account nella prima versione.
-- La versione gratuita potrà offrire un piccolo gruppo iniziale; l’accesso completo alla libreria, i pacchetti premium e l’export senza watermark potranno essere funzioni a pagamento quando il prodotto sarà pronto alla vendita.
+- La prima libreria esterna sarà volutamente non protetta: i file potranno essere recuperati dagli utenti, perché il costo di una protezione premium completa non è giustificato nella fase iniziale. La monetizzazione si concentrerà quindi sulle funzioni dell’app e sull’export senza watermark, non sull’occultamento dei brani.
+- Ogni brano dovrà avere una regola d’uso visibile: utilizzo nei video consentito secondo la licenza Pou’em, divieto di rivendere o ridistribuire il file audio come prodotto autonomo e divieto di rivendicarlo come propria composizione.
 - Per ogni brano generato con Suno dovranno essere conservati titolo, data di creazione, piano attivo e prova dei diritti commerciali. Non inserire brani creati con un piano gratuito finché la licenza non è stata verificata.
 
 ## Design
