@@ -489,7 +489,7 @@ Object.values(controls).forEach((el) => {
     updateLabels();
     saveSettings();
     if (el !== controls.text) syncPresetButtons('');
-    if (!state.playing) drawFrame(0.55);
+    if (!state.playing) drawFrame(getTextProgress(0));
   };
   el.addEventListener('input', refreshFromControl);
   el.addEventListener('change', refreshFromControl);
@@ -993,7 +993,7 @@ function stopPreview() {
     state.ambientAudio.currentTime = 0;
   }
   $('playButton').textContent = '▶ Anteprima';
-  if (state.loaded) drawFrame(0.55);
+  if (state.loaded) drawFrame(getTextProgress(0));
 }
 
 async function exportVideo() {
