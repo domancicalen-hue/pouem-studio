@@ -5,7 +5,7 @@ const CORE = [
   assetUrl('./'),
   assetUrl('index.html'),
   assetUrl('styles.css?v=20261204-03'),
-  assetUrl('app.js?v=20261204-03'),
+  assetUrl('app-20261204-03.js'),
   assetUrl('manifest.webmanifest'),
   assetUrl('manus-routes.json'),
   assetUrl('brand/pouem-logos/app/pouem-pwa-plastic-teal-192.png'),

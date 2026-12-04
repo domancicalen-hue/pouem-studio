@@ -767,7 +767,11 @@ function drawText(progress) {
   let y = yCenter - totalHeight / 2;
   const mode = controls.animation.value;
   const speed = Number(controls.speed.value);
-  const revealProgress = Math.min(1, progress * speed * 1.25);
+  // La velocità modifica il ritmo, ma il testo deve comunque completarsi
+  // entro la schermata per lasciare spazio alla firma. Con valori bassi la
+  // scrittura è più lenta, senza restare bloccata a metà.
+  const typewriterWindow = Math.min(0.9, Math.max(0.35, 0.8 / Math.max(0.1, speed)));
+  const revealProgress = Math.min(1, progress / typewriterWindow);
   let visibleChars = text.length;
   let currentCharAlpha = 1;
   if (mode === 'typewriter') {
@@ -817,7 +821,7 @@ function drawText(progress) {
     textScale = 0.97 + entrance * 0.03;
   }
   const textRevealEnd = mode === 'typewriter'
-    ? Math.min(1, 0.8 / Math.max(0.01, speed))
+    ? typewriterWindow
     : mode === 'words'
       ? Math.min(1, 1 / Math.max(0.01, speed * 1.3))
       : mode === 'fade'
