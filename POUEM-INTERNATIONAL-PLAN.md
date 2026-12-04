@@ -112,7 +112,7 @@ Ordine consigliato:
 7. **Pagina marketing:** esempi prima/dopo, video demo di pochi secondi, FAQ e pulsante “Try Pou’em Studio”.
     8. **Privacy comprensibile:** “Your media stays in your browser unless you choose otherwise.”
 
-Da rimandare: account, cloud, community, musica integrata, marketplace e funzioni social interne.
+Da rimandare: account obbligatorio, cloud obbligatorio, community, marketplace e funzioni social interne. La musica integrata non è più esclusa: la libreria audio Pou’em è un modulo previsto prima della vendita, inizialmente leggero e separato dall’editor.
 
 ## 6. Piano Facebook + Instagram
 

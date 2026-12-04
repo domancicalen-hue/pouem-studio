@@ -14,6 +14,18 @@
 - [ ] Struttura pronta per bioluminescenza, glitter, particelle e preset.
 - [ ] Documentare il limite WebM/MP4 per la prima versione.
 
+## Modulo obbligatorio prima della vendita — libreria audio Pou’em
+- [ ] Aggiungere una sorgente “Libreria Pou’em” accanto a “Audio dal dispositivo”, senza rimuovere l’importazione locale.
+- [ ] Preparare una prima raccolta di 8–12 musiche originali o con diritti commerciali verificati.
+- [ ] Organizzare i brani per atmosfera: pioggia/malinconia, pianoforte/poesia, notte/nebbia, mare/paesaggio, cinema, tempesta, meditazione/natura.
+- [ ] Mostrare per ogni brano titolo, categoria, durata, anteprima, stato diritti e comando “Usa nel video”.
+- [ ] Caricare o recuperare il file completo solo dopo la selezione, mantenendo leggero il pacchetto iniziale dell’app.
+- [ ] Conservare nel catalogo la scheda diritti: origine, autore/produttore, data di creazione, piano Suno eventualmente usato e condizioni d’uso.
+- [ ] Progettare la struttura per futuri preferiti, ricerca, pacchetti tematici e aggiornamento del catalogo senza rendere obbligatorio un account nella prima versione.
+- [ ] Definire livelli di accesso: piccola selezione gratuita, sblocco eventuale tramite pubblicità e libreria completa per utenti premium.
+- [ ] Riservare agli utenti premium l’esportazione senza watermark quando verrà introdotta una filigrana nella versione gratuita.
+- [ ] Verificare prima della pubblicazione ogni brano creato con Suno; escludere i brani creati con piano gratuito se non esiste una licenza commerciale valida.
+
 ## Versione 20 — preset professionali
 - [x] L’utente può applicare preset Poetico, Documentario, Social bold, Minimal e Neon.
 - [x] I preset modificano solo lo stile visivo e non sovrascrivono testo o video.
