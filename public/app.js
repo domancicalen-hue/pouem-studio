@@ -229,7 +229,7 @@ async function exportNativeMp4(finalDuration, audioStream) {
     // può lasciare l’export in attesa durante la fase di finalizzazione.
     const frameStartedAt = performance.now();
     keepSourceVideoRunning(elapsed, finalDuration);
-    drawFrame(getTextProgress(elapsed));
+    drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration));
     await videoSource.add(elapsed, 1 / fps, { keyFrame: index === 0 || index % (fps * 2) === 0 });
     if (index % fps === 0) {
       setMessage(`Creazione MP4 nativa… ${Math.round((elapsed / finalDuration) * 100)}%`);
@@ -495,6 +495,13 @@ function getTextProgress(elapsed) {
   return Math.min(1, Math.max(0, (elapsed - startDelay) / Math.max(0.1, state.duration)));
 }
 
+function getOutroAlpha(elapsed, finalDuration) {
+  const fadeDuration = Math.min(1.5, Math.max(0.9, finalDuration * 0.06));
+  const fadeStart = Math.max(0, finalDuration - fadeDuration);
+  if (elapsed <= fadeStart) return 1;
+  return Math.max(0, Math.min(1, (finalDuration - elapsed) / fadeDuration));
+}
+
 function keepSourceVideoRunning(elapsed, finalDuration) {
   // Il browser gestisce il passaggio tra una ripetizione e l’altra.
   // Evitiamo currentTime = 0, che può mostrare un fotogramma vuoto/sfarfallante.
@@ -712,7 +719,7 @@ function wrapText(text, maxWidth, font) {
   });
 }
 
-function drawText(progress) {
+function drawText(progress, overlayAlpha = 1) {
   const allText = normalizeText(controls.text.value);
   const pages = splitTextPages(allText);
   const pageDuration = Math.max(0.1, Number(controls.screenDuration.value) || 4);
@@ -853,7 +860,7 @@ function drawText(progress) {
                 ? Math.min(1, 1 / Math.max(0.01, speed * 1.35))
                 : 0;
 
-  alpha *= pageAlpha;
+  alpha *= pageAlpha * overlayAlpha;
 
   ctx.save();
   ctx.font = font;
@@ -1015,12 +1022,12 @@ function drawText(progress) {
   ctx.restore();
 }
 
-function drawFrame(progress) {
+function drawFrame(progress, overlayAlpha = 1) {
   if (!state.loaded) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   fitVideo();
   drawAtmosphere();
-  if (progress !== null) drawText(progress);
+  if (progress !== null) drawText(progress, overlayAlpha);
 }
 
 function loop() {
@@ -1028,7 +1035,7 @@ function loop() {
   const elapsed = (performance.now() - state.startedAt) / 1000;
   const finalDuration = getFinalDuration();
   keepSourceVideoRunning(elapsed, finalDuration);
-  drawFrame(getTextProgress(elapsed));
+  drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration));
   if (elapsed >= finalDuration) {
     stopPreview();
     return;
@@ -1148,7 +1155,7 @@ async function exportVideo() {
       const elapsed = (performance.now() - started) / 1000;
       keepSourceVideoRunning(elapsed, finalDuration);
       const textProgress = Math.min(1, elapsed / state.duration);
-      drawFrame(textProgress);
+      drawFrame(textProgress, getOutroAlpha(elapsed, finalDuration));
       if (elapsed >= finalDuration) {
         video.pause();
         state.ambientAudio?.pause();
