@@ -43,6 +43,8 @@ const controls = {
   backdrop: $('backdropSelect'),
   backdropOpacity: $('backdropOpacityInput'),
   vignette: $('vignetteInput'),
+  motion: $('motionSelect'),
+  motionIntensity: $('motionIntensityInput'),
   audio: $('audioInput'),
   exportFormat: $('exportFormatSelect'),
   signature: $('signatureInput'),
@@ -70,6 +72,7 @@ const outputs = {
   overlayOpacity: $('overlayOpacityValue'),
   backdropOpacity: $('backdropOpacityValue'),
   overlayColor: $('overlayColorValue'),
+  motionIntensity: $('motionIntensityValue'),
 };
 const fontPicker = $('fontPicker');
 const positionButtons = [...document.querySelectorAll('.position-point')];
@@ -229,7 +232,7 @@ async function exportNativeMp4(finalDuration, audioStream) {
     // può lasciare l’export in attesa durante la fase di finalizzazione.
     const frameStartedAt = performance.now();
     keepSourceVideoRunning(elapsed, finalDuration);
-    drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration));
+    drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
     await videoSource.add(elapsed, 1 / fps, { keyFrame: index === 0 || index % (fps * 2) === 0 });
     if (index % fps === 0) {
       setMessage(`Creazione MP4 nativa… ${Math.round((elapsed / finalDuration) * 100)}%`);
@@ -456,6 +459,7 @@ function updateLabels() {
   outputs.overlayOpacity.textContent = `${controls.overlayOpacity.value}%`;
   outputs.backdropOpacity.textContent = `${controls.backdropOpacity.value}%`;
   outputs.overlayColor.textContent = controls.overlayColor.value;
+  outputs.motionIntensity.textContent = `${controls.motionIntensity.value}%`;
   xQuickInput.value = controls.x.value;
   yQuickInput.value = controls.y.value;
   $('xQuickValue').textContent = `${controls.x.value}%`;
@@ -643,13 +647,26 @@ $('playButton').addEventListener('click', () => {
 });
 $('exportButton').addEventListener('click', exportVideo);
 
-function fitVideo() {
+function fitVideo(motionProgress = 0) {
   const vw = video.videoWidth || canvas.width;
   const vh = video.videoHeight || canvas.height;
-  const scale = Math.max(canvas.width / vw, canvas.height / vh);
+  const baseScale = Math.max(canvas.width / vw, canvas.height / vh);
+  const motion = controls.motion.value;
+  const intensity = Number(controls.motionIntensity.value) / 100;
+  const progress = Math.max(0, Math.min(1, Number(motionProgress) || 0));
+  const zoom = motion === 'zoom' ? 1 + 0.055 * intensity * progress : 1 + 0.025 * intensity;
+  const scale = baseScale * zoom;
   const w = vw * scale;
   const h = vh * scale;
-  ctx.drawImage(video, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+  let offsetX = (canvas.width - w) / 2;
+  let offsetY = (canvas.height - h) / 2;
+  const travelX = Math.max(0, w - canvas.width) * 0.7 * intensity;
+  const travelY = Math.max(0, h - canvas.height) * 0.7 * intensity;
+  if (motion === 'pan-left') offsetX += travelX * (progress - 0.5);
+  if (motion === 'pan-right') offsetX -= travelX * (progress - 0.5);
+  if (motion === 'pan-up') offsetY += travelY * (progress - 0.5);
+  if (motion === 'pan-down') offsetY -= travelY * (progress - 0.5);
+  ctx.drawImage(video, offsetX, offsetY, w, h);
 }
 
 function drawAtmosphere() {
@@ -1022,10 +1039,10 @@ function drawText(progress, overlayAlpha = 1) {
   ctx.restore();
 }
 
-function drawFrame(progress, overlayAlpha = 1) {
+function drawFrame(progress, overlayAlpha = 1, motionProgress = 0) {
   if (!state.loaded) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  fitVideo();
+  fitVideo(motionProgress);
   drawAtmosphere();
   if (progress !== null) drawText(progress, overlayAlpha);
 }
@@ -1035,7 +1052,7 @@ function loop() {
   const elapsed = (performance.now() - state.startedAt) / 1000;
   const finalDuration = getFinalDuration();
   keepSourceVideoRunning(elapsed, finalDuration);
-  drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration));
+  drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
   if (elapsed >= finalDuration) {
     stopPreview();
     return;
@@ -1155,7 +1172,7 @@ async function exportVideo() {
       const elapsed = (performance.now() - started) / 1000;
       keepSourceVideoRunning(elapsed, finalDuration);
       const textProgress = Math.min(1, elapsed / state.duration);
-      drawFrame(textProgress, getOutroAlpha(elapsed, finalDuration));
+      drawFrame(textProgress, getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
       if (elapsed >= finalDuration) {
         video.pause();
         state.ambientAudio?.pause();
@@ -1206,6 +1223,22 @@ renderFontPicker();
 restoreSettings();
 applyAlignmentAnchor();
 updateLabels();
+const menuToggle = $('menuToggle');
+const mobileMenu = $('mobileMenu');
+menuToggle?.addEventListener('click', () => {
+  const willOpen = mobileMenu.hidden;
+  mobileMenu.hidden = !willOpen;
+  menuToggle.setAttribute('aria-expanded', String(willOpen));
+  menuToggle.querySelector('span').textContent = willOpen ? 'Chiudi' : 'Menu';
+});
+mobileMenu?.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', () => {
+    mobileMenu.hidden = true;
+    menuToggle?.setAttribute('aria-expanded', 'false');
+    const label = menuToggle?.querySelector('span');
+    if (label) label.textContent = 'Menu';
+  });
+});
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;

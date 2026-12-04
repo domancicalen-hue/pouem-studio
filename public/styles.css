@@ -90,6 +90,8 @@ button, input, textarea, select { font: inherit; }
 }
 .subtitle { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
 .top-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
+.menu-toggle { display: none; min-height: 38px; padding: 8px 11px; border: 1px solid #4d6670; border-radius: 10px; background: #172a31; color: var(--cream); font: 600 12px 'DM Sans'; cursor: pointer; }
+.mobile-menu { display: none; }
 .status-pill {
   white-space: nowrap;
   padding: 9px 13px;
@@ -422,6 +424,11 @@ input[type='range'] { height: 5px; }
   .button, .upload-button { min-height: 42px; padding: 10px 9px; font-size: 12px; }
   .tiny-note { margin: 7px 0 0; font-size: 10px; }
   .status-pill { display: none; }
+  .menu-toggle { display: inline-flex; align-items: center; gap: 6px; }
+  .mobile-menu:not([hidden]) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 0 0 10px; padding: 6px; border: 1px solid #3b4e58; border-radius: 13px; background: rgba(16, 28, 34, .96); box-shadow: 0 12px 28px rgba(0,0,0,.22); }
+  .mobile-menu a { padding: 9px 4px; border-radius: 8px; color: #d8e4e5; font-size: 10px; text-align: center; text-decoration: none; }
+  .mobile-menu a:hover, .mobile-menu a:focus-visible { background: #234149; color: var(--cream); outline: none; }
+  #mediaSection, #textSection, #atmosphereSection, #audioSection, #exportSection { scroll-margin-top: 12px; }
   textarea, select { font-size: 16px; line-height: 1.45; }
   textarea { min-height: 124px; }
   .control-grid { gap: 9px; margin-bottom: 11px; }
