@@ -698,14 +698,18 @@ function fitVideo(motionProgress = 0) {
   const motion = controls.motion.value;
   const intensity = Number(controls.motionIntensity.value) / 100;
   const progress = Math.max(0, Math.min(1, Number(motionProgress) || 0));
-  const zoom = motion === 'zoom' ? 1 + 0.055 * intensity * progress : 1 + 0.025 * intensity;
+  const zoom = motion === 'zoom'
+    ? 1 + 0.22 * intensity * progress
+    : motion === 'none'
+      ? 1
+      : 1 + 0.16 * intensity;
   const scale = baseScale * zoom;
   const w = vw * scale;
   const h = vh * scale;
   let offsetX = (canvas.width - w) / 2;
   let offsetY = (canvas.height - h) / 2;
-  const travelX = Math.max(0, w - canvas.width) * 0.7 * intensity;
-  const travelY = Math.max(0, h - canvas.height) * 0.7 * intensity;
+  const travelX = Math.max(0, w - canvas.width) * 0.9;
+  const travelY = Math.max(0, h - canvas.height) * 0.9;
   if (motion === 'pan-left') offsetX += travelX * (progress - 0.5);
   if (motion === 'pan-right') offsetX -= travelX * (progress - 0.5);
   if (motion === 'pan-up') offsetY += travelY * (progress - 0.5);
@@ -1113,7 +1117,7 @@ function startPreview() {
   }
   state.ambientAudio?.play().catch(() => {});
   $('playButton').textContent = '■ Ferma';
-  setMessage('Anteprima in corso…', 'good');
+  setMessage(state.mediaType === 'image' ? 'Anteprima in corso… sfondo animato, testo fermo.' : 'Anteprima in corso…', 'good');
   loop();
 }
 
