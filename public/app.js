@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('previewCanvas');
 const ctx = canvas.getContext('2d');
 const video = $('sourceVideo');
+const image = new Image();
 video.loop = true;
 video.preload = 'auto';
 const state = {
@@ -10,6 +11,8 @@ const state = {
   startedAt: 0,
   duration: 10,
   sourceDuration: 0,
+  mediaType: 'video',
+  imageObjectUrl: null,
   objectUrl: null,
   audioContext: null,
   audioSource: null,
@@ -507,6 +510,7 @@ function getOutroAlpha(elapsed, finalDuration) {
 }
 
 function keepSourceVideoRunning(elapsed, finalDuration) {
+  if (state.mediaType !== 'video') return;
   // Il browser gestisce il passaggio tra una ripetizione e l’altra.
   // Evitiamo currentTime = 0, che può mostrare un fotogramma vuoto/sfarfallante.
   if (elapsed < finalDuration && video.paused) video.play().catch(() => {});
@@ -619,25 +623,48 @@ document.querySelectorAll('.preset-button').forEach((button) => {
   button.addEventListener('click', () => applyPreset(button.dataset.preset));
 });
 
+function activateMedia(type, width, height, label) {
+  state.loaded = true;
+  state.mediaType = type;
+  state.sourceDuration = type === 'video' ? Number(video.duration) || 0 : 0;
+  canvas.width = width || 1080;
+  canvas.height = height || 1920;
+  $('videoMeta').textContent = type === 'video'
+    ? `${canvas.width}×${canvas.height} · ${video.duration.toFixed(1)}s`
+    : `${canvas.width}×${canvas.height} · foto animabile`;
+  $('emptyState').style.display = 'none';
+  $('playButton').disabled = false;
+  $('exportButton').disabled = false;
+  setMessage(type === 'video' ? 'Video pronto. Regola il testo e premi Anteprima.' : 'Foto pronta. Scegli un movimento e premi Anteprima.', 'good');
+  drawFrame(0.55);
+}
+
 $('videoInput').addEventListener('change', (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
   if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+  if (state.imageObjectUrl) URL.revokeObjectURL(state.imageObjectUrl);
   state.objectUrl = URL.createObjectURL(file);
+  state.imageObjectUrl = null;
+  state.mediaType = 'video';
   video.src = state.objectUrl;
   video.load();
-  video.onloadedmetadata = () => {
-    state.loaded = true;
-    state.sourceDuration = Number(video.duration) || 0;
-    canvas.width = video.videoWidth || 1080;
-    canvas.height = video.videoHeight || 1920;
-    $('videoMeta').textContent = `${canvas.width}×${canvas.height} · ${video.duration.toFixed(1)}s`;
-    $('emptyState').style.display = 'none';
-    $('playButton').disabled = false;
-    $('exportButton').disabled = false;
-    setMessage('Video pronto. Regola il testo e premi Anteprima.', 'good');
-    drawFrame(0.55);
-  };
+  video.onloadedmetadata = () => activateMedia('video', video.videoWidth, video.videoHeight, file.name);
+});
+
+$('imageInput').addEventListener('change', (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+  if (state.imageObjectUrl) URL.revokeObjectURL(state.imageObjectUrl);
+  state.objectUrl = null;
+  state.imageObjectUrl = URL.createObjectURL(file);
+  state.mediaType = 'image';
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  image.onload = () => activateMedia('image', image.naturalWidth, image.naturalHeight, file.name);
+  image.src = state.imageObjectUrl;
 });
 
 $('playButton').addEventListener('click', () => {
@@ -648,8 +675,9 @@ $('playButton').addEventListener('click', () => {
 $('exportButton').addEventListener('click', exportVideo);
 
 function fitVideo(motionProgress = 0) {
-  const vw = video.videoWidth || canvas.width;
-  const vh = video.videoHeight || canvas.height;
+  const source = state.mediaType === 'image' ? image : video;
+  const vw = source.videoWidth || source.naturalWidth || canvas.width;
+  const vh = source.videoHeight || source.naturalHeight || canvas.height;
   const baseScale = Math.max(canvas.width / vw, canvas.height / vh);
   const motion = controls.motion.value;
   const intensity = Number(controls.motionIntensity.value) / 100;
@@ -666,7 +694,7 @@ function fitVideo(motionProgress = 0) {
   if (motion === 'pan-right') offsetX -= travelX * (progress - 0.5);
   if (motion === 'pan-up') offsetY += travelY * (progress - 0.5);
   if (motion === 'pan-down') offsetY -= travelY * (progress - 0.5);
-  ctx.drawImage(video, offsetX, offsetY, w, h);
+  ctx.drawImage(source, offsetX, offsetY, w, h);
 }
 
 function drawAtmosphere() {
@@ -1063,8 +1091,10 @@ function loop() {
 function startPreview() {
   state.playing = true;
   state.startedAt = performance.now();
-  video.currentTime = 0;
-  video.play().catch(() => {});
+  if (state.mediaType === 'video') {
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  }
   state.ambientAudio?.play().catch(() => {});
   $('playButton').textContent = '■ Ferma';
   setMessage('Anteprima in corso…', 'good');

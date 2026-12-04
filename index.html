@@ -32,15 +32,16 @@
       <section class="workspace">
         <div id="mediaSection" class="preview-panel panel">
           <div class="panel-heading">
-            <div><span class="section-kicker">ANTEPRIMA</span><h2>Video</h2></div>
-            <span id="videoMeta" class="muted">Nessun video caricato</span>
+            <div><span class="section-kicker">ANTEPRIMA</span><h2>Media</h2></div>
+            <span id="videoMeta" class="muted">Nessun media caricato</span>
           </div>
           <div class="canvas-wrap" id="canvasWrap">
             <canvas id="previewCanvas" width="1080" height="1920"></canvas>
-            <div class="empty-state" id="emptyState"><div class="empty-icon">✦</div><strong>Carica un video per iniziare</strong><span>L’anteprima apparirà qui</span></div>
+            <div class="empty-state" id="emptyState"><div class="empty-icon">✦</div><strong>Carica un video o una foto</strong><span>La foto verrà animata, mentre testo e firma resteranno fermi</span></div>
           </div>
           <div class="preview-actions">
             <label class="upload-button primary"><span>＋</span> Carica video<input id="videoInput" type="file" accept="video/*" /></label>
+            <label class="upload-button secondary"><span>＋</span> Carica foto<input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" /></label>
             <button id="playButton" class="button secondary" disabled>▶ Anteprima</button>
             <button id="exportButton" class="button accent" disabled>Esporta MP4</button>
           </div>
