@@ -405,6 +405,14 @@ input[type='range'] { height: 5px; }
 .message { margin-top: 18px; padding: 10px 11px; border-radius: 10px; background: #211d2c; color: #aaa2b9; font-size: 12px; line-height: 1.4; }
 .message.good { background: #182a26; color: #c9f1de; }
 .message.error { background: #321e25; color: #ffc6c6; }
+.export-progress { margin-top: 10px; padding: 11px 12px; border: 1px solid rgba(238, 143, 184, .24); border-radius: 12px; background: rgba(20, 17, 31, .86); }
+.export-progress-heading, .export-progress-meta { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.export-progress-heading { color: var(--cream); font-size: 11px; }
+.export-progress-heading span { color: #f0a3c4; font-variant-numeric: tabular-nums; }
+.export-progress-track { height: 8px; margin: 9px 0 7px; overflow: hidden; border-radius: 999px; background: #302a3c; }
+.export-progress-bar { width: 0%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b9a7ff, #ee8fb8); transition: width .18s ease-out; }
+.export-progress-meta { color: #968ea3; font-size: 10px; }
+.export-progress-meta b { color: #d8d1e1; font-variant-numeric: tabular-nums; }
 .save-note { margin: 10px 0 0; color: #7f788d; font-size: 11px; line-height: 1.4; }
 
 @media (max-width: 900px) {

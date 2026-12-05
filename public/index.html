@@ -154,10 +154,15 @@ But because staying hurt more.</textarea>
           </div>
           <div class="effects-box"><span class="field-label">Dettagli</span><label class="check"><input id="shadowInput" type="checkbox" checked /> Ombra morbida</label><label class="check"><input id="glowInput" type="checkbox" /> Bagliore leggero</label></div>
           <div id="message" class="message" role="status">Carica un video per attivare l’anteprima.</div>
+          <div id="exportProgress" class="export-progress" hidden aria-live="polite">
+            <div class="export-progress-heading"><strong id="exportPhase">Preparazione export…</strong><span id="exportPercent">0%</span></div>
+            <div class="export-progress-track"><div id="exportProgressBar" class="export-progress-bar"></div></div>
+            <div class="export-progress-meta"><span>Trascorso <b id="exportElapsed">00:00</b></span><span>Residuo stimato <b id="exportEta">—</b></span></div>
+          </div>
         </aside>
       </section>
     </main>
     <video id="sourceVideo" playsinline crossorigin="anonymous"></video>
-    <script type="module" src="/app.js?v=20261205-02"></script>
+    <script type="module" src="/app.js?v=20261205-03"></script>
   </body>
 </html>

@@ -103,6 +103,18 @@ let ffmpegInstance = null;
 let ffmpegLoadPromise = null;
 const MP4_TIMEOUT_MS = 120000;
 let lastTextSelection = { start: 0, end: 0 };
+const exportProgressUi = {
+  panel: $('exportProgress'),
+  phase: $('exportPhase'),
+  percent: $('exportPercent'),
+  bar: $('exportProgressBar'),
+  elapsed: $('exportElapsed'),
+  eta: $('exportEta'),
+};
+let exportStartedAt = 0;
+let exportProgressValue = 0;
+let exportPhaseValue = 'Preparazione export…';
+let exportProgressTimer = null;
 
 function withTimeout(promise, milliseconds, message) {
   let timeoutId;
@@ -118,6 +130,42 @@ function setMessage(text, type = '') {
   el.className = `message ${type}`;
 }
 
+function formatClock(seconds) {
+  const safeSeconds = Math.max(0, Math.floor(Number(seconds) || 0));
+  return `${String(Math.floor(safeSeconds / 60)).padStart(2, '0')}:${String(safeSeconds % 60).padStart(2, '0')}`;
+}
+
+function updateExportProgress(percent, phase = exportPhaseValue) {
+  if (!exportProgressUi.panel) return;
+  exportProgressValue = Math.max(0, Math.min(100, Number(percent) || 0));
+  exportPhaseValue = phase;
+  const elapsed = exportStartedAt ? (performance.now() - exportStartedAt) / 1000 : 0;
+  const eta = exportProgressValue > 1 ? elapsed * (100 - exportProgressValue) / exportProgressValue : null;
+  exportProgressUi.phase.textContent = exportPhaseValue;
+  exportProgressUi.percent.textContent = `${Math.round(exportProgressValue)}%`;
+  exportProgressUi.bar.style.width = `${exportProgressValue}%`;
+  exportProgressUi.elapsed.textContent = formatClock(elapsed);
+  exportProgressUi.eta.textContent = eta === null || !Number.isFinite(eta) ? '—' : formatClock(eta);
+}
+
+function startExportProgress() {
+  if (!exportProgressUi.panel) return;
+  exportStartedAt = performance.now();
+  exportProgressValue = 0;
+  exportPhaseValue = 'Preparazione export…';
+  exportProgressUi.panel.hidden = false;
+  updateExportProgress(0, exportPhaseValue);
+  clearInterval(exportProgressTimer);
+  exportProgressTimer = setInterval(() => updateExportProgress(exportProgressValue, exportPhaseValue), 1000);
+}
+
+function finishExportProgress(success) {
+  if (!exportProgressUi.panel) return;
+  clearInterval(exportProgressTimer);
+  updateExportProgress(success ? 100 : exportProgressValue, success ? 'MP4 pronto. Download completato.' : 'Export non completato.');
+  if (success) setTimeout(() => { exportProgressUi.panel.hidden = true; }, 3500);
+}
+
 async function getFFmpeg() {
   if (ffmpegInstance) return ffmpegInstance;
   if (ffmpegLoadPromise) return ffmpegLoadPromise;
@@ -130,6 +178,7 @@ async function getFFmpeg() {
     const ffmpeg = new FFmpeg();
     ffmpeg.on('progress', ({ progress }) => {
       setMessage(`Conversione MP4 in corso… ${Math.round(progress * 100)}%`);
+      updateExportProgress(70 + progress * 30, 'Conversione MP4 in corso…');
     });
     const baseURL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
     const workerSource = await fetch(new URL('ffmpeg/worker.js', document.baseURI)).then((response) => {
@@ -243,7 +292,9 @@ async function exportNativeMp4(finalDuration, audioStream) {
     drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
     await videoSource.add(elapsed, 1 / fps, { keyFrame: index === 0 || index % (fps * 2) === 0 });
     if (index % fps === 0) {
-      setMessage(`Creazione MP4 nativa… ${Math.round((elapsed / finalDuration) * 100)}%`);
+      const nativeProgress = Math.round((elapsed / finalDuration) * 100);
+      setMessage(`Creazione MP4 nativa… ${nativeProgress}%`);
+      updateExportProgress(nativeProgress, 'Creazione MP4 nativa…');
     }
     const remainingFrameTime = (1000 / fps) - (performance.now() - frameStartedAt);
     if (remainingFrameTime > 0) {
@@ -251,6 +302,9 @@ async function exportNativeMp4(finalDuration, audioStream) {
     }
   }
   video.pause();
+  // Chiudere la traccia live prima del finalize evita che l’audio continui
+  // oltre la durata video e faccia fallire o deformi il file MP4.
+  if (audioTrack?.readyState === 'live') audioTrack.stop();
   await output.finalize();
   if (!target.buffer) throw new Error('Mediabunny non ha prodotto un buffer MP4.');
   return new Blob([target.buffer], { type: 'video/mp4' });
@@ -1134,8 +1188,10 @@ async function exportVideo() {
   const button = $('exportButton');
   const originalCanvasSize = { width: canvas.width, height: canvas.height };
   let exportCanvasResized = false;
+  let exportSucceeded = false;
   button.disabled = true;
   button.textContent = 'Esportazione…';
+  startExportProgress();
   setMessage('Sto creando il video nel browser. Non chiudere questa scheda.');
   try {
     const finalDuration = getFinalDuration();
@@ -1169,19 +1225,31 @@ async function exportVideo() {
       audioStream = null;
     }
     const hasAudioTrack = Boolean(audioStream?.getAudioTracks?.().length);
-    // Il percorso WebCodecs può lasciare una traccia audio live più lunga del
-    // video. Con audio registriamo invece in tempo reale e fermiamo entrambe
-    // le tracce insieme alla durata finale.
+    try {
+      setMessage(hasAudioTrack ? 'Creazione MP4 nativa con audio…' : 'Creazione MP4 nativa…');
+      const mp4Blob = await withTimeout(
+        exportNativeMp4(finalDuration, hasAudioTrack ? audioStream : null),
+        MP4_TIMEOUT_MS,
+        'L’encoder MP4 nativo ha superato il tempo massimo.',
+      );
+      downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
+      setMessage('Video MP4 esportato correttamente.', 'good');
+      exportSucceeded = true;
+      return;
+    } catch (nativeVideoError) {
+      console.warn('Export MP4 nativo non riuscito, uso il percorso di compatibilità', nativeVideoError);
+    }
     if (!hasAudioTrack) {
       try {
-        setMessage('Creazione MP4 nativa senza audio…');
+        setMessage('Secondo tentativo MP4 senza audio…');
         const mp4Blob = await withTimeout(
           exportNativeMp4(finalDuration, null),
           MP4_TIMEOUT_MS,
           'L’encoder MP4 nativo ha superato il tempo massimo.',
         );
         downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
-        setMessage('Video MP4 esportato correttamente.', 'good');
+        setMessage('Video MP4 esportato correttamente senza audio.', 'good');
+        exportSucceeded = true;
         return;
       } catch (nativeVideoError) {
         console.warn('Export MP4 nativo senza audio non riuscito, uso il percorso di compatibilità', nativeVideoError);
@@ -1211,6 +1279,7 @@ async function exportVideo() {
     const tick = () => {
       const elapsed = (performance.now() - started) / 1000;
       keepSourceVideoRunning(elapsed, finalDuration);
+      updateExportProgress(Math.min(68, (elapsed / finalDuration) * 68), 'Registrazione video…');
       const textProgress = getTextProgress(elapsed);
       drawFrame(textProgress, getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
       if (elapsed >= finalDuration) {
@@ -1226,6 +1295,7 @@ async function exportVideo() {
     const webmBlob = new Blob(chunks, { type: mime });
     try {
       setMessage('Video creato. Conversione locale in MP4…');
+      updateExportProgress(70, 'Conversione locale in MP4…');
       const mp4Blob = await withTimeout(
         convertToMp4(webmBlob, finalDuration),
         MP4_TIMEOUT_MS,
@@ -1233,6 +1303,7 @@ async function exportVideo() {
       );
       downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
       setMessage('Video MP4 esportato correttamente. Il file è stato elaborato solo nel browser.', 'good');
+      exportSucceeded = true;
     } catch (conversionError) {
       console.error('Conversione MP4 non riuscita', conversionError);
       if (ffmpegInstance) {
@@ -1247,6 +1318,7 @@ async function exportVideo() {
     console.error(error);
     setMessage('Esportazione non riuscita in questo browser. Prova Chrome o Edge.', 'error');
   } finally {
+    finishExportProgress(exportSucceeded);
     state.ambientAudio?.pause();
     if (exportCanvasResized) {
       canvas.width = originalCanvasSize.width;
