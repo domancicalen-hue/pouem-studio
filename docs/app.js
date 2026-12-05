@@ -499,7 +499,10 @@ function getStartDelay() {
 
 function getTextProgress(elapsed) {
   const startDelay = getStartDelay();
-  if (elapsed < startDelay) return null;
+  const textEnd = startDelay + Math.max(0.1, state.duration);
+  // Dopo la durata impostata non restituiamo più progresso 1: null fa sì che
+  // drawFrame smetta di disegnare il testo invece di lasciarlo fino all'outro.
+  if (elapsed < startDelay || elapsed >= textEnd) return null;
   return Math.min(1, Math.max(0, (elapsed - startDelay) / Math.max(0.1, state.duration)));
 }
 
@@ -1221,7 +1224,7 @@ async function exportVideo() {
     const tick = () => {
       const elapsed = (performance.now() - started) / 1000;
       keepSourceVideoRunning(elapsed, finalDuration);
-      const textProgress = Math.min(1, elapsed / state.duration);
+      const textProgress = getTextProgress(elapsed);
       drawFrame(textProgress, getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
       if (elapsed >= finalDuration) {
         video.pause();
