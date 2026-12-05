@@ -20,21 +20,29 @@
     <main class="app-shell">
       <header class="topbar">
         <div class="brand-block"><img class="brand-logo" src="./brand/pouem-logos/app/pouem-studio-ui-transparent-v2.png" alt="Pou’em Studio — Words in motion" /></div>
-        <div class="top-actions"><button id="installButton" class="install-button" hidden>＋ Installa</button><div class="status-pill" title="I video vengono elaborati direttamente nel browser"><span class="status-dot"></span> Elaborazione locale</div></div>
+        <div class="top-actions"><button id="menuToggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobileMenu">☰ <span>Menu</span></button><button id="installButton" class="install-button" hidden>＋ Installa</button><div class="status-pill" title="I video vengono elaborati direttamente nel browser"><span class="status-dot"></span> Elaborazione locale</div></div>
       </header>
+      <nav id="mobileMenu" class="mobile-menu" aria-label="Sezioni dell’editor" hidden>
+        <a href="#mediaSection">Media</a>
+        <a href="#textSection">Testo</a>
+        <a href="#atmosphereSection">Atmosfera</a>
+        <a href="#audioSection">Audio</a>
+        <a href="#exportSection">Esporta</a>
+      </nav>
 
       <section class="workspace">
-        <div class="preview-panel panel">
+        <div id="mediaSection" class="preview-panel panel">
           <div class="panel-heading">
-            <div><span class="section-kicker">ANTEPRIMA</span><h2>Video</h2></div>
-            <span id="videoMeta" class="muted">Nessun video caricato</span>
+            <div><span class="section-kicker">ANTEPRIMA</span><h2>Media</h2></div>
+            <span id="videoMeta" class="muted">Nessun media caricato</span>
           </div>
           <div class="canvas-wrap" id="canvasWrap">
             <canvas id="previewCanvas" width="1080" height="1920"></canvas>
-            <div class="empty-state" id="emptyState"><div class="empty-icon">✦</div><strong>Carica un video per iniziare</strong><span>L’anteprima apparirà qui</span></div>
+            <div class="empty-state" id="emptyState"><div class="empty-icon">✦</div><strong>Carica un video o una foto</strong><span>La foto verrà animata, mentre testo e firma resteranno fermi</span></div>
           </div>
           <div class="preview-actions">
             <label class="upload-button primary"><span>＋</span> Carica video<input id="videoInput" type="file" accept="video/*" /></label>
+            <label class="upload-button secondary"><span>＋</span> Carica foto<input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" /></label>
             <button id="playButton" class="button secondary" disabled>▶ Anteprima</button>
             <button id="exportButton" class="button accent" disabled>Esporta MP4</button>
           </div>
@@ -57,13 +65,18 @@
             </div>
           </section>
           <div class="creative-dock">
-            <div class="advanced-box">
+            <div id="atmosphereSection" class="advanced-box">
               <div class="advanced-heading"><span class="field-label">Atmosfera</span><small>Tinta e profondità</small></div>
               <div class="control-grid two compact-grid">
                 <div><label class="field-label" for="overlayColorInput">Tinta video</label><div class="color-row"><input id="overlayColorInput" type="color" value="#07191b" /><span id="overlayColorValue">#07191b</span></div></div>
                 <div><label class="field-label">Intensità tinta <output id="overlayOpacityValue">0%</output></label><input id="overlayOpacityInput" type="range" min="0" max="70" value="0" /></div>
               </div>
               <label class="check"><input id="vignetteInput" type="checkbox" /> Vignettatura cinematografica</label>
+              <div class="control-grid two compact-grid motion-controls">
+                <div><label class="field-label" for="motionSelect">Movimento sfondo</label><select id="motionSelect"><option value="none">Fermo</option><option value="zoom">Zoom lento</option><option value="pan-left">Deriva verso sinistra</option><option value="pan-right">Deriva verso destra</option><option value="pan-up">Deriva verso l’alto</option><option value="pan-down">Deriva verso il basso</option></select></div>
+                <div><label class="field-label">Intensità movimento <output id="motionIntensityValue">35%</output></label><input id="motionIntensityInput" type="range" min="0" max="100" value="35" /></div>
+              </div>
+              <small class="screen-help">Si muove solo l’immagine di fondo. Testo e firma restano fermi.</small>
             </div>
             <div class="advanced-box">
               <div class="advanced-heading"><span class="field-label">Testo avanzato</span><small>Leggibilità premium</small></div>
@@ -72,7 +85,7 @@
                 <div><label class="field-label">Opacità fondo <output id="backdropOpacityValue">48%</output></label><input id="backdropOpacityInput" type="range" min="10" max="90" value="48" /></div>
               </div>
             </div>
-            <div class="audio-box">
+            <div id="audioSection" class="audio-box">
               <div class="advanced-heading"><span class="field-label">Suoni e atmosfere</span><small>Uso locale nel browser</small></div>
               <div class="audio-actions"><label class="upload-button secondary audio-upload">＋ Importa audio<input id="audioInput" type="file" accept="audio/*" /></label><button id="removeAudioButton" type="button" class="button remove-audio" hidden>× Rimuovi</button></div>
               <div id="audioName" class="audio-name">Nessun suono aggiunto</div>
@@ -84,11 +97,11 @@
               <div class="voice-links"><a href="https://elevenlabs.io/" target="_blank" rel="noreferrer">ElevenLabs</a><a href="https://ttsmaker.com/" target="_blank" rel="noreferrer">TTSMaker</a><a href="https://speechma.com/" target="_blank" rel="noreferrer">Speechma</a></div>
               <details class="help-guide"><summary aria-label="Come usare le voci">?</summary><div><strong>Come usare una voce</strong><ol><li>Scrivi il testo nel servizio scelto e genera la voce.</li><li>Scarica il file audio.</li><li>Importalo qui con “Importa audio”.</li><li>Prima di pubblicare, verifica i diritti d’uso della voce e del servizio.</li></ol><small>ElevenLabs è un’opzione premium. Gli altri servizi possono avere limiti, pubblicità o condizioni diverse.</small></div></details>
             </div>
-            <div class="export-box"><div class="advanced-heading"><span class="field-label">Formato export</span><small>Preset social</small></div><select id="exportFormatSelect"><option value="vertical">Verticale 9:16 · TikTok / Reels / Shorts</option><option value="square">Quadrato 1:1 · Feed</option><option value="landscape">Orizzontale 16:9 · YouTube</option></select></div>
+            <div id="exportSection" class="export-box"><div class="advanced-heading"><span class="field-label">Formato export</span><small>Preset social</small></div><select id="exportFormatSelect"><option value="vertical">Verticale 9:16 · TikTok / Reels / Shorts</option><option value="square">Quadrato 1:1 · Feed</option><option value="landscape">Orizzontale 16:9 · YouTube</option></select></div>
           </div>
         </div>
 
-        <aside class="controls-panel panel">
+        <aside id="textSection" class="controls-panel panel">
           <div class="panel-heading compact"><div><span class="section-kicker">CONTROLLI</span><h2>Testo</h2></div></div>
           <label class="field-label" for="textInput">Testo</label>
           <textarea id="textInput" rows="6" placeholder="Scrivi qui la tua poesia...">Some people leave quietly.
@@ -162,12 +175,12 @@ But because staying hurt more.</textarea>
             <div><label class="field-label" for="colorInput">Colore testo</label><div class="color-row"><input id="colorInput" type="color" value="#fff8ea" /><span id="colorHex">#fff8ea</span></div></div>
             <div><label class="field-label" for="alignSelect">Allineamento</label><select id="alignSelect"><option value="center">Centrato</option><option value="left">Sinistra</option><option value="right">Destra</option></select></div>
           </div>
-          <div class="effects-box"><span class="field-label">Dettagli</span><label class="check"><input id="shadowInput" type="checkbox" checked /> Ombra morbida</label><label class="check"><input id="glowInput" type="checkbox" /> Bagliore leggero</label><label class="check"><input id="sparkleInput" type="checkbox" /> Glitter discreto</label></div>
+          <div class="effects-box"><span class="field-label">Dettagli</span><label class="check"><input id="shadowInput" type="checkbox" checked /> Ombra morbida</label><label class="check"><input id="glowInput" type="checkbox" /> Bagliore leggero</label></div>
           <div id="message" class="message" role="status">Carica un video per attivare l’anteprima.</div>
         </aside>
       </section>
     </main>
     <video id="sourceVideo" playsinline crossorigin="anonymous"></video>
-    <script type="module" src="./app-20261204-03.js"></script>
+    <script type="module" src="./app.js?v=20261205-02"></script>
   </body>
 </html>

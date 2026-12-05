@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('previewCanvas');
 const ctx = canvas.getContext('2d');
 const video = $('sourceVideo');
+const image = new Image();
 video.loop = true;
 video.preload = 'auto';
 const state = {
@@ -10,6 +11,9 @@ const state = {
   startedAt: 0,
   duration: 10,
   sourceDuration: 0,
+  mediaType: 'video',
+  mediaReady: false,
+  imageObjectUrl: null,
   objectUrl: null,
   audioContext: null,
   audioSource: null,
@@ -37,12 +41,13 @@ const controls = {
   align: $('alignSelect'),
   shadow: $('shadowInput'),
   glow: $('glowInput'),
-  sparkle: $('sparkleInput'),
   overlayColor: $('overlayColorInput'),
   overlayOpacity: $('overlayOpacityInput'),
   backdrop: $('backdropSelect'),
   backdropOpacity: $('backdropOpacityInput'),
   vignette: $('vignetteInput'),
+  motion: $('motionSelect'),
+  motionIntensity: $('motionIntensityInput'),
   audio: $('audioInput'),
   exportFormat: $('exportFormatSelect'),
   signature: $('signatureInput'),
@@ -70,6 +75,7 @@ const outputs = {
   overlayOpacity: $('overlayOpacityValue'),
   backdropOpacity: $('backdropOpacityValue'),
   overlayColor: $('overlayColorValue'),
+  motionIntensity: $('motionIntensityValue'),
 };
 const fontPicker = $('fontPicker');
 const positionButtons = [...document.querySelectorAll('.position-point')];
@@ -96,6 +102,7 @@ let deferredInstallPrompt = null;
 let ffmpegInstance = null;
 let ffmpegLoadPromise = null;
 const MP4_TIMEOUT_MS = 120000;
+let lastTextSelection = { start: 0, end: 0 };
 
 function withTimeout(promise, milliseconds, message) {
   let timeoutId;
@@ -150,7 +157,7 @@ async function getFFmpeg() {
   return ffmpegLoadPromise;
 }
 
-async function convertToMp4(webmBlob) {
+async function convertToMp4(webmBlob, durationSeconds = null) {
   const [{ fetchFile }] = await Promise.all([
     import('https://esm.sh/@ffmpeg/util@0.12.2'),
   ]);
@@ -160,6 +167,9 @@ async function convertToMp4(webmBlob) {
     ? 'scale=-2:1280:flags=fast_bilinear'
     : 'scale=1280:-2:flags=fast_bilinear';
   const scaleArgs = ['-vf', scaleFilter];
+  const durationArgs = Number.isFinite(Number(durationSeconds)) && Number(durationSeconds) > 0
+    ? ['-t', String(Number(durationSeconds))]
+    : [];
   const attempts = [
     ['H.264 + AAC · 720p', [...scaleArgs, '-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency', '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k']],
     ['MPEG-4 + AAC · 720p', [...scaleArgs, '-c:v', 'mpeg4', '-q:v', '7', '-c:a', 'aac', '-b:a', '96k']],
@@ -173,6 +183,8 @@ async function convertToMp4(webmBlob) {
       await ffmpeg.exec([
         '-i', 'poetry-input.webm',
         ...codecArgs,
+        ...durationArgs,
+        '-shortest',
         '-movflags', '+faststart',
         'poetry-output.mp4',
       ]);
@@ -228,7 +240,7 @@ async function exportNativeMp4(finalDuration, audioStream) {
     // può lasciare l’export in attesa durante la fase di finalizzazione.
     const frameStartedAt = performance.now();
     keepSourceVideoRunning(elapsed, finalDuration);
-    drawFrame(getTextProgress(elapsed));
+    drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
     await videoSource.add(elapsed, 1 / fps, { keyFrame: index === 0 || index % (fps * 2) === 0 });
     if (index % fps === 0) {
       setMessage(`Creazione MP4 nativa… ${Math.round((elapsed / finalDuration) * 100)}%`);
@@ -409,16 +421,23 @@ function renderScreenTimeline() {
 
 function insertScreenBreak() {
   const field = controls.text;
-  const start = field.selectionStart ?? field.value.length;
-  const end = field.selectionEnd ?? start;
+  const fieldIsActive = document.activeElement === field;
+  const start = fieldIsActive
+    ? (field.selectionStart ?? lastTextSelection.start ?? field.value.length)
+    : Math.min(lastTextSelection.start ?? field.value.length, field.value.length);
+  const end = fieldIsActive
+    ? (field.selectionEnd ?? start)
+    : Math.min(lastTextSelection.end ?? start, field.value.length);
   const before = field.value.slice(0, start).replace(/\s*$/, '');
   const after = field.value.slice(end).replace(/^\s*/, '');
   field.value = `${before}\n\n⟦ SCHERMATA ⟧\n\n${after}`;
   const cursor = before.length + '\n\n⟦ SCHERMATA ⟧\n\n'.length;
+  lastTextSelection = { start: cursor, end: cursor };
   field.focus();
   field.setSelectionRange(cursor, cursor);
   saveSettings();
   updateLabels();
+  setMessage('Nuova schermata inserita nel punto selezionato.', 'good');
   if (state.loaded && !state.playing) drawFrame(0.55);
 }
 
@@ -448,6 +467,7 @@ function updateLabels() {
   outputs.overlayOpacity.textContent = `${controls.overlayOpacity.value}%`;
   outputs.backdropOpacity.textContent = `${controls.backdropOpacity.value}%`;
   outputs.overlayColor.textContent = controls.overlayColor.value;
+  outputs.motionIntensity.textContent = `${controls.motionIntensity.value}%`;
   xQuickInput.value = controls.x.value;
   yQuickInput.value = controls.y.value;
   $('xQuickValue').textContent = `${controls.x.value}%`;
@@ -483,11 +503,27 @@ function getStartDelay() {
 
 function getTextProgress(elapsed) {
   const startDelay = getStartDelay();
-  if (elapsed < startDelay) return null;
+  const configuredEnd = startDelay + Math.max(0.1, state.duration);
+  const finalDuration = getFinalDuration();
+  const outroClearance = Math.min(1.8, Math.max(1.2, finalDuration * 0.06));
+  const cleanOutroStart = Math.max(startDelay + 0.1, finalDuration - outroClearance);
+  const sourceDuration = Number(video.duration) || state.sourceDuration;
+  const textEnd = sourceDuration > 0 ? Math.min(configuredEnd, cleanOutroStart) : configuredEnd;
+  // Dopo la durata impostata non restituiamo più progresso 1: null fa sì che
+  // drawFrame smetta di disegnare il testo invece di lasciarlo fino all'outro.
+  if (elapsed < startDelay || elapsed >= textEnd) return null;
   return Math.min(1, Math.max(0, (elapsed - startDelay) / Math.max(0.1, state.duration)));
 }
 
+function getOutroAlpha(elapsed, finalDuration) {
+  const fadeDuration = Math.min(1.5, Math.max(0.9, finalDuration * 0.06));
+  const fadeStart = Math.max(0, finalDuration - fadeDuration);
+  if (elapsed <= fadeStart) return 1;
+  return Math.max(0, Math.min(1, (finalDuration - elapsed) / fadeDuration));
+}
+
 function keepSourceVideoRunning(elapsed, finalDuration) {
+  if (state.mediaType !== 'video') return;
   // Il browser gestisce il passaggio tra una ripetizione e l’altra.
   // Evitiamo currentTime = 0, che può mostrare un fotogramma vuoto/sfarfallante.
   if (elapsed < finalDuration && video.paused) video.play().catch(() => {});
@@ -503,6 +539,15 @@ Object.values(controls).forEach((el) => {
   };
   el.addEventListener('input', refreshFromControl);
   el.addEventListener('change', refreshFromControl);
+});
+
+['focus', 'click', 'keyup', 'select', 'input'].forEach((eventName) => {
+  controls.text.addEventListener(eventName, () => {
+    lastTextSelection = {
+      start: controls.text.selectionStart ?? controls.text.value.length,
+      end: controls.text.selectionEnd ?? controls.text.selectionStart ?? controls.text.value.length,
+    };
+  });
 });
 
 // Aggiornamento diretto per gli slider temporali: su alcuni touchscreen
@@ -591,25 +636,62 @@ document.querySelectorAll('.preset-button').forEach((button) => {
   button.addEventListener('click', () => applyPreset(button.dataset.preset));
 });
 
+function activateMedia(type, width, height, label) {
+  if (type === 'image' && (!image.complete || !image.naturalWidth)) {
+    setMessage('La foto non è ancora pronta per l’anteprima. Riprova a caricarla.', 'error');
+    return;
+  }
+  state.loaded = true;
+  state.mediaType = type;
+  state.mediaReady = true;
+  state.sourceDuration = type === 'video' ? Number(video.duration) || 0 : 0;
+  canvas.width = width || 1080;
+  canvas.height = height || 1920;
+  $('videoMeta').textContent = type === 'video'
+    ? `${canvas.width}×${canvas.height} · ${video.duration.toFixed(1)}s`
+    : `${canvas.width}×${canvas.height} · foto animabile`;
+  $('emptyState').style.display = 'none';
+  $('playButton').disabled = false;
+  $('exportButton').disabled = false;
+  setMessage(type === 'video' ? 'Video pronto. Regola il testo e premi Anteprima.' : 'Foto pronta. Scegli un movimento e premi Anteprima.', 'good');
+  drawFrame(0.55);
+}
+
 $('videoInput').addEventListener('change', (event) => {
   const file = event.target.files?.[0];
   if (!file) return;
   if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+  if (state.imageObjectUrl) URL.revokeObjectURL(state.imageObjectUrl);
   state.objectUrl = URL.createObjectURL(file);
+  state.imageObjectUrl = null;
+  state.mediaType = 'video';
+  state.mediaReady = false;
+  image.onload = null;
+  image.onerror = null;
   video.src = state.objectUrl;
   video.load();
-  video.onloadedmetadata = () => {
-    state.loaded = true;
-    state.sourceDuration = Number(video.duration) || 0;
-    canvas.width = video.videoWidth || 1080;
-    canvas.height = video.videoHeight || 1920;
-    $('videoMeta').textContent = `${canvas.width}×${canvas.height} · ${video.duration.toFixed(1)}s`;
-    $('emptyState').style.display = 'none';
-    $('playButton').disabled = false;
-    $('exportButton').disabled = false;
-    setMessage('Video pronto. Regola il testo e premi Anteprima.', 'good');
-    drawFrame(0.55);
+  video.onloadedmetadata = () => activateMedia('video', video.videoWidth, video.videoHeight, file.name);
+});
+
+$('imageInput').addEventListener('change', (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+  if (state.imageObjectUrl) URL.revokeObjectURL(state.imageObjectUrl);
+  state.objectUrl = null;
+  state.imageObjectUrl = URL.createObjectURL(file);
+  state.mediaType = 'image';
+  state.mediaReady = false;
+  video.onloadedmetadata = null;
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  image.onload = () => activateMedia('image', image.naturalWidth, image.naturalHeight, file.name);
+  image.onerror = () => {
+    state.mediaReady = false;
+    setMessage('Impossibile leggere questa foto. Prova JPG, PNG o WebP.', 'error');
   };
+  image.src = state.imageObjectUrl;
 });
 
 $('playButton').addEventListener('click', () => {
@@ -619,13 +701,32 @@ $('playButton').addEventListener('click', () => {
 });
 $('exportButton').addEventListener('click', exportVideo);
 
-function fitVideo() {
-  const vw = video.videoWidth || canvas.width;
-  const vh = video.videoHeight || canvas.height;
-  const scale = Math.max(canvas.width / vw, canvas.height / vh);
+function fitVideo(motionProgress = 0) {
+  const source = state.mediaType === 'image' ? image : video;
+  if (state.mediaType === 'image' && (!state.mediaReady || !image.complete || !image.naturalWidth)) return;
+  const vw = source.videoWidth || source.naturalWidth || canvas.width;
+  const vh = source.videoHeight || source.naturalHeight || canvas.height;
+  const baseScale = Math.max(canvas.width / vw, canvas.height / vh);
+  const motion = controls.motion.value;
+  const intensity = Number(controls.motionIntensity.value) / 100;
+  const progress = Math.max(0, Math.min(1, Number(motionProgress) || 0));
+  const zoom = motion === 'zoom'
+    ? 1 + 0.22 * intensity * progress
+    : motion === 'none'
+      ? 1
+      : 1 + 0.16 * intensity;
+  const scale = baseScale * zoom;
   const w = vw * scale;
   const h = vh * scale;
-  ctx.drawImage(video, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+  let offsetX = (canvas.width - w) / 2;
+  let offsetY = (canvas.height - h) / 2;
+  const travelX = Math.max(0, w - canvas.width) * 0.9;
+  const travelY = Math.max(0, h - canvas.height) * 0.9;
+  if (motion === 'pan-left') offsetX += travelX * (progress - 0.5);
+  if (motion === 'pan-right') offsetX -= travelX * (progress - 0.5);
+  if (motion === 'pan-up') offsetY += travelY * (progress - 0.5);
+  if (motion === 'pan-down') offsetY -= travelY * (progress - 0.5);
+  ctx.drawImage(source, offsetX, offsetY, w, h);
 }
 
 function drawAtmosphere() {
@@ -695,7 +796,7 @@ function wrapText(text, maxWidth, font) {
   });
 }
 
-function drawText(progress) {
+function drawText(progress, overlayAlpha = 1) {
   const allText = normalizeText(controls.text.value);
   const pages = splitTextPages(allText);
   const pageDuration = Math.max(0.1, Number(controls.screenDuration.value) || 4);
@@ -836,7 +937,7 @@ function drawText(progress) {
                 ? Math.min(1, 1 / Math.max(0.01, speed * 1.35))
                 : 0;
 
-  alpha *= pageAlpha;
+  alpha *= pageAlpha * overlayAlpha;
 
   ctx.save();
   ctx.font = font;
@@ -938,29 +1039,12 @@ function drawText(progress) {
     }
     y += lineHeight;
   }
-  if (controls.sparkle.checked) {
-    ctx.save();
-    ctx.globalAlpha = alpha * 0.72;
-    ctx.fillStyle = controls.color.value;
-    for (let index = 0; index < 16; index += 1) {
-      const seed = Math.sin(index * 91.17 + pageIndex * 13.7) * 43758.5453;
-      const random = seed - Math.floor(seed);
-      const sx = edgePadding + random * (canvas.width - edgePadding * 2);
-      const sy = edgePadding + ((random * 1.73) % 1) * (canvas.height - edgePadding * 2);
-      const size = 1.5 + ((index + progress * 8) % 3);
-      ctx.globalAlpha = alpha * (0.18 + (((index * 17) % 7) / 10));
-      ctx.fillRect(sx, sy, size, size);
-      if (index % 4 === 0) {
-        ctx.fillRect(sx - size * 1.8, sy + size / 2, size * 4.6, 1);
-        ctx.fillRect(sx + size / 2, sy - size * 1.8, 1, size * 4.6);
-      }
-    }
-    ctx.restore();
-  }
   if (signatureText && isLastPage) {
     const signatureSpeed = Number(controls.signatureSpeed.value);
-    const signatureDuration = Math.min(0.28, Math.max(0.12, 0.22 / Math.max(0.1, signatureSpeed)));
-    const signatureReveal = Math.min(1, Math.max(0, (progress - textRevealEnd) / signatureDuration) * signatureSpeed);
+    const signatureDuration = Math.min(0.32, Math.max(0.12, 0.22 / Math.max(0.1, signatureSpeed)));
+    const signatureDurationProgress = signatureDuration / Math.max(0.1, state.duration);
+    const signatureStart = Math.min(0.72, Math.max(0.35, textRevealEnd - signatureDurationProgress * 0.25));
+    const signatureReveal = Math.min(1, Math.max(0, (progress - signatureStart) / Math.max(0.02, signatureDurationProgress)) * signatureSpeed);
     ctx.save();
     ctx.font = `500 ${signatureFontSize}px "${controls.signatureFont.value}", cursive`;
     ctx.textAlign = controls.align.value;
@@ -998,12 +1082,12 @@ function drawText(progress) {
   ctx.restore();
 }
 
-function drawFrame(progress) {
+function drawFrame(progress, overlayAlpha = 1, motionProgress = 0) {
   if (!state.loaded) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  fitVideo();
+  fitVideo(motionProgress);
   drawAtmosphere();
-  if (progress !== null) drawText(progress);
+  if (progress !== null) drawText(progress, overlayAlpha);
 }
 
 function loop() {
@@ -1011,9 +1095,11 @@ function loop() {
   const elapsed = (performance.now() - state.startedAt) / 1000;
   const finalDuration = getFinalDuration();
   keepSourceVideoRunning(elapsed, finalDuration);
-  drawFrame(getTextProgress(elapsed));
+  drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
   if (elapsed >= finalDuration) {
-    stopPreview();
+    // Il frame finale è già stato disegnato senza testo quando la durata è
+    // terminata: non ridisegnare il primo frame sopra l’outro.
+    stopPreview({ resetFrame: false });
     return;
   }
   requestAnimationFrame(loop);
@@ -1022,15 +1108,17 @@ function loop() {
 function startPreview() {
   state.playing = true;
   state.startedAt = performance.now();
-  video.currentTime = 0;
-  video.play().catch(() => {});
+  if (state.mediaType === 'video') {
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  }
   state.ambientAudio?.play().catch(() => {});
   $('playButton').textContent = '■ Ferma';
-  setMessage('Anteprima in corso…', 'good');
+  setMessage(state.mediaType === 'image' ? 'Anteprima in corso… sfondo animato, testo fermo.' : 'Anteprima in corso…', 'good');
   loop();
 }
 
-function stopPreview() {
+function stopPreview({ resetFrame = true } = {}) {
   state.playing = false;
   video.pause();
   if (state.ambientAudio) {
@@ -1038,7 +1126,7 @@ function stopPreview() {
     state.ambientAudio.currentTime = 0;
   }
   $('playButton').textContent = '▶ Anteprima';
-  if (state.loaded) drawFrame(getTextProgress(0));
+  if (state.loaded && resetFrame) drawFrame(getTextProgress(0));
 }
 
 async function exportVideo() {
@@ -1080,31 +1168,24 @@ async function exportVideo() {
     } catch (error) {
       audioStream = null;
     }
-    try {
-      setMessage('Creazione MP4 nativa…');
-      const mp4Blob = await withTimeout(
-        exportNativeMp4(finalDuration, audioStream),
-        MP4_TIMEOUT_MS,
-        'L’encoder MP4 nativo ha superato il tempo massimo.',
-      );
-      downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
-      setMessage('Video MP4 esportato correttamente. Elaborazione solo nel browser.', 'good');
-      return;
-    } catch (nativeError) {
-      console.warn('Export MP4 nativo con audio non riuscito, provo senza audio', nativeError);
-    }
-    try {
-      setMessage('Creazione MP4 nativa senza audio…');
-      const mp4Blob = await withTimeout(
-        exportNativeMp4(finalDuration, null),
-        MP4_TIMEOUT_MS,
-        'L’encoder MP4 nativo ha superato il tempo massimo.',
-      );
-      downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
-      setMessage('Video MP4 esportato correttamente. Audio non supportato da questo browser.', 'good');
-      return;
-    } catch (nativeVideoError) {
-      console.warn('Export MP4 nativo senza audio non riuscito, uso il percorso di compatibilità', nativeVideoError);
+    const hasAudioTrack = Boolean(audioStream?.getAudioTracks?.().length);
+    // Il percorso WebCodecs può lasciare una traccia audio live più lunga del
+    // video. Con audio registriamo invece in tempo reale e fermiamo entrambe
+    // le tracce insieme alla durata finale.
+    if (!hasAudioTrack) {
+      try {
+        setMessage('Creazione MP4 nativa senza audio…');
+        const mp4Blob = await withTimeout(
+          exportNativeMp4(finalDuration, null),
+          MP4_TIMEOUT_MS,
+          'L’encoder MP4 nativo ha superato il tempo massimo.',
+        );
+        downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
+        setMessage('Video MP4 esportato correttamente.', 'good');
+        return;
+      } catch (nativeVideoError) {
+        console.warn('Export MP4 nativo senza audio non riuscito, uso il percorso di compatibilità', nativeVideoError);
+      }
     }
     const stream = canvas.captureStream(24);
     if (audioStream?.getAudioTracks()?.length) stream.addTrack(audioStream.getAudioTracks()[0]);
@@ -1130,8 +1211,8 @@ async function exportVideo() {
     const tick = () => {
       const elapsed = (performance.now() - started) / 1000;
       keepSourceVideoRunning(elapsed, finalDuration);
-      const textProgress = Math.min(1, elapsed / state.duration);
-      drawFrame(textProgress);
+      const textProgress = getTextProgress(elapsed);
+      drawFrame(textProgress, getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
       if (elapsed >= finalDuration) {
         video.pause();
         state.ambientAudio?.pause();
@@ -1146,7 +1227,7 @@ async function exportVideo() {
     try {
       setMessage('Video creato. Conversione locale in MP4…');
       const mp4Blob = await withTimeout(
-        convertToMp4(webmBlob),
+        convertToMp4(webmBlob, finalDuration),
         MP4_TIMEOUT_MS,
         'La conversione MP4 ha superato il tempo massimo.',
       );
@@ -1182,6 +1263,22 @@ renderFontPicker();
 restoreSettings();
 applyAlignmentAnchor();
 updateLabels();
+const menuToggle = $('menuToggle');
+const mobileMenu = $('mobileMenu');
+menuToggle?.addEventListener('click', () => {
+  const willOpen = mobileMenu.hidden;
+  mobileMenu.hidden = !willOpen;
+  menuToggle.setAttribute('aria-expanded', String(willOpen));
+  menuToggle.querySelector('span').textContent = willOpen ? 'Chiudi' : 'Menu';
+});
+mobileMenu?.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', () => {
+    mobileMenu.hidden = true;
+    menuToggle?.setAttribute('aria-expanded', 'false');
+    const label = menuToggle?.querySelector('span');
+    if (label) label.textContent = 'Menu';
+  });
+});
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
