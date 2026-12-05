@@ -41,7 +41,6 @@ const controls = {
   align: $('alignSelect'),
   shadow: $('shadowInput'),
   glow: $('glowInput'),
-  sparkle: $('sparkleInput'),
   overlayColor: $('overlayColorInput'),
   overlayOpacity: $('overlayOpacityInput'),
   backdrop: $('backdropSelect'),
@@ -181,6 +180,7 @@ async function convertToMp4(webmBlob) {
       await ffmpeg.exec([
         '-i', 'poetry-input.webm',
         ...codecArgs,
+        '-shortest',
         '-movflags', '+faststart',
         'poetry-output.mp4',
       ]);
@@ -499,7 +499,12 @@ function getStartDelay() {
 
 function getTextProgress(elapsed) {
   const startDelay = getStartDelay();
-  const textEnd = startDelay + Math.max(0.1, state.duration);
+  const configuredEnd = startDelay + Math.max(0.1, state.duration);
+  const finalDuration = getFinalDuration();
+  const outroClearance = Math.min(1.8, Math.max(1.2, finalDuration * 0.06));
+  const cleanOutroStart = Math.max(startDelay + 0.1, finalDuration - outroClearance);
+  const sourceDuration = Number(video.duration) || state.sourceDuration;
+  const textEnd = sourceDuration > 0 ? Math.min(configuredEnd, cleanOutroStart) : configuredEnd;
   // Dopo la durata impostata non restituiamo più progresso 1: null fa sì che
   // drawFrame smetta di disegnare il testo invece di lasciarlo fino all'outro.
   if (elapsed < startDelay || elapsed >= textEnd) return null;
@@ -1030,29 +1035,12 @@ function drawText(progress, overlayAlpha = 1) {
     }
     y += lineHeight;
   }
-  if (controls.sparkle.checked) {
-    ctx.save();
-    ctx.globalAlpha = alpha * 0.72;
-    ctx.fillStyle = controls.color.value;
-    for (let index = 0; index < 16; index += 1) {
-      const seed = Math.sin(index * 91.17 + pageIndex * 13.7) * 43758.5453;
-      const random = seed - Math.floor(seed);
-      const sx = edgePadding + random * (canvas.width - edgePadding * 2);
-      const sy = edgePadding + ((random * 1.73) % 1) * (canvas.height - edgePadding * 2);
-      const size = 1.5 + ((index + progress * 8) % 3);
-      ctx.globalAlpha = alpha * (0.18 + (((index * 17) % 7) / 10));
-      ctx.fillRect(sx, sy, size, size);
-      if (index % 4 === 0) {
-        ctx.fillRect(sx - size * 1.8, sy + size / 2, size * 4.6, 1);
-        ctx.fillRect(sx + size / 2, sy - size * 1.8, 1, size * 4.6);
-      }
-    }
-    ctx.restore();
-  }
   if (signatureText && isLastPage) {
     const signatureSpeed = Number(controls.signatureSpeed.value);
-    const signatureDuration = Math.min(0.28, Math.max(0.12, 0.22 / Math.max(0.1, signatureSpeed)));
-    const signatureReveal = Math.min(1, Math.max(0, (progress - textRevealEnd) / signatureDuration) * signatureSpeed);
+    const signatureDuration = Math.min(0.32, Math.max(0.12, 0.22 / Math.max(0.1, signatureSpeed)));
+    const signatureDurationProgress = signatureDuration / Math.max(0.1, state.duration);
+    const signatureStart = Math.min(0.72, Math.max(0.35, textRevealEnd - signatureDurationProgress * 0.25));
+    const signatureReveal = Math.min(1, Math.max(0, (progress - signatureStart) / Math.max(0.02, signatureDurationProgress)) * signatureSpeed);
     ctx.save();
     ctx.font = `500 ${signatureFontSize}px "${controls.signatureFont.value}", cursive`;
     ctx.textAlign = controls.align.value;
@@ -1176,31 +1164,24 @@ async function exportVideo() {
     } catch (error) {
       audioStream = null;
     }
-    try {
-      setMessage('Creazione MP4 nativa…');
-      const mp4Blob = await withTimeout(
-        exportNativeMp4(finalDuration, audioStream),
-        MP4_TIMEOUT_MS,
-        'L’encoder MP4 nativo ha superato il tempo massimo.',
-      );
-      downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
-      setMessage('Video MP4 esportato correttamente. Elaborazione solo nel browser.', 'good');
-      return;
-    } catch (nativeError) {
-      console.warn('Export MP4 nativo con audio non riuscito, provo senza audio', nativeError);
-    }
-    try {
-      setMessage('Creazione MP4 nativa senza audio…');
-      const mp4Blob = await withTimeout(
-        exportNativeMp4(finalDuration, null),
-        MP4_TIMEOUT_MS,
-        'L’encoder MP4 nativo ha superato il tempo massimo.',
-      );
-      downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
-      setMessage('Video MP4 esportato correttamente. Audio non supportato da questo browser.', 'good');
-      return;
-    } catch (nativeVideoError) {
-      console.warn('Export MP4 nativo senza audio non riuscito, uso il percorso di compatibilità', nativeVideoError);
+    const hasAudioTrack = Boolean(audioStream?.getAudioTracks?.().length);
+    // Il percorso WebCodecs può lasciare una traccia audio live più lunga del
+    // video. Con audio registriamo invece in tempo reale e fermiamo entrambe
+    // le tracce insieme alla durata finale.
+    if (!hasAudioTrack) {
+      try {
+        setMessage('Creazione MP4 nativa senza audio…');
+        const mp4Blob = await withTimeout(
+          exportNativeMp4(finalDuration, null),
+          MP4_TIMEOUT_MS,
+          'L’encoder MP4 nativo ha superato il tempo massimo.',
+        );
+        downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
+        setMessage('Video MP4 esportato correttamente.', 'good');
+        return;
+      } catch (nativeVideoError) {
+        console.warn('Export MP4 nativo senza audio non riuscito, uso il percorso di compatibilità', nativeVideoError);
+      }
     }
     const stream = canvas.captureStream(24);
     if (audioStream?.getAudioTracks()?.length) stream.addTrack(audioStream.getAudioTracks()[0]);
