@@ -1105,7 +1105,9 @@ function loop() {
   keepSourceVideoRunning(elapsed, finalDuration);
   drawFrame(getTextProgress(elapsed), getOutroAlpha(elapsed, finalDuration), elapsed / finalDuration);
   if (elapsed >= finalDuration) {
-    stopPreview();
+    // Il frame finale è già stato disegnato senza testo quando la durata è
+    // terminata: non ridisegnare il primo frame sopra l’outro.
+    stopPreview({ resetFrame: false });
     return;
   }
   requestAnimationFrame(loop);
@@ -1124,7 +1126,7 @@ function startPreview() {
   loop();
 }
 
-function stopPreview() {
+function stopPreview({ resetFrame = true } = {}) {
   state.playing = false;
   video.pause();
   if (state.ambientAudio) {
@@ -1132,7 +1134,7 @@ function stopPreview() {
     state.ambientAudio.currentTime = 0;
   }
   $('playButton').textContent = '▶ Anteprima';
-  if (state.loaded) drawFrame(getTextProgress(0));
+  if (state.loaded && resetFrame) drawFrame(getTextProgress(0));
 }
 
 async function exportVideo() {
