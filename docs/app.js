@@ -251,6 +251,9 @@ async function exportNativeMp4(finalDuration, audioStream) {
     }
   }
   video.pause();
+  // Chiudere la traccia live prima del finalize evita che l’audio continui
+  // oltre la durata video e faccia fallire o deformi il file MP4.
+  if (audioTrack?.readyState === 'live') audioTrack.stop();
   await output.finalize();
   if (!target.buffer) throw new Error('Mediabunny non ha prodotto un buffer MP4.');
   return new Blob([target.buffer], { type: 'video/mp4' });
@@ -1169,19 +1172,29 @@ async function exportVideo() {
       audioStream = null;
     }
     const hasAudioTrack = Boolean(audioStream?.getAudioTracks?.().length);
-    // Il percorso WebCodecs può lasciare una traccia audio live più lunga del
-    // video. Con audio registriamo invece in tempo reale e fermiamo entrambe
-    // le tracce insieme alla durata finale.
+    try {
+      setMessage(hasAudioTrack ? 'Creazione MP4 nativa con audio…' : 'Creazione MP4 nativa…');
+      const mp4Blob = await withTimeout(
+        exportNativeMp4(finalDuration, hasAudioTrack ? audioStream : null),
+        MP4_TIMEOUT_MS,
+        'L’encoder MP4 nativo ha superato il tempo massimo.',
+      );
+      downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
+      setMessage('Video MP4 esportato correttamente.', 'good');
+      return;
+    } catch (nativeVideoError) {
+      console.warn('Export MP4 nativo non riuscito, uso il percorso di compatibilità', nativeVideoError);
+    }
     if (!hasAudioTrack) {
       try {
-        setMessage('Creazione MP4 nativa senza audio…');
+        setMessage('Secondo tentativo MP4 senza audio…');
         const mp4Blob = await withTimeout(
           exportNativeMp4(finalDuration, null),
           MP4_TIMEOUT_MS,
           'L’encoder MP4 nativo ha superato il tempo massimo.',
         );
         downloadBlob(mp4Blob, `poetry-video-${Date.now()}.mp4`);
-        setMessage('Video MP4 esportato correttamente.', 'good');
+        setMessage('Video MP4 esportato correttamente senza audio.', 'good');
         return;
       } catch (nativeVideoError) {
         console.warn('Export MP4 nativo senza audio non riuscito, uso il percorso di compatibilità', nativeVideoError);
