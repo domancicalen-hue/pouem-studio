@@ -157,7 +157,7 @@ async function getFFmpeg() {
   return ffmpegLoadPromise;
 }
 
-async function convertToMp4(webmBlob) {
+async function convertToMp4(webmBlob, durationSeconds = null) {
   const [{ fetchFile }] = await Promise.all([
     import('https://esm.sh/@ffmpeg/util@0.12.2'),
   ]);
@@ -167,6 +167,9 @@ async function convertToMp4(webmBlob) {
     ? 'scale=-2:1280:flags=fast_bilinear'
     : 'scale=1280:-2:flags=fast_bilinear';
   const scaleArgs = ['-vf', scaleFilter];
+  const durationArgs = Number.isFinite(Number(durationSeconds)) && Number(durationSeconds) > 0
+    ? ['-t', String(Number(durationSeconds))]
+    : [];
   const attempts = [
     ['H.264 + AAC · 720p', [...scaleArgs, '-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency', '-crf', '28', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k']],
     ['MPEG-4 + AAC · 720p', [...scaleArgs, '-c:v', 'mpeg4', '-q:v', '7', '-c:a', 'aac', '-b:a', '96k']],
@@ -180,6 +183,7 @@ async function convertToMp4(webmBlob) {
       await ffmpeg.exec([
         '-i', 'poetry-input.webm',
         ...codecArgs,
+        ...durationArgs,
         '-shortest',
         '-movflags', '+faststart',
         'poetry-output.mp4',
@@ -1223,7 +1227,7 @@ async function exportVideo() {
     try {
       setMessage('Video creato. Conversione locale in MP4…');
       const mp4Blob = await withTimeout(
-        convertToMp4(webmBlob),
+        convertToMp4(webmBlob, finalDuration),
         MP4_TIMEOUT_MS,
         'La conversione MP4 ha superato il tempo massimo.',
       );
